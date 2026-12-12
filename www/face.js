@@ -22,9 +22,7 @@ const Face = {
     let scaleX = 0.8 + (warmth * 0.2);
     let droop = energy < 0.3 ? 10 : 0;
     let jitter = 0;
-    let shake = 0;
 
-    // Rhythm creates a pulsing, panicked scale
     if (mood === "anxious" || mood === "overheated" || mood === "terrified") {
       jitter = (Math.random() * 6 - 3) * (1 + tapRhythm);
       scaleX *= 0.8; 
@@ -41,7 +39,6 @@ const Face = {
     let saturate = 1.0 + (temperature * 0.5);
 
     if (mood === "terrified") brightness *= 0.5;
-    // Frantic taps make her pulse brighter
     brightness += tapRhythm * 0.2;
 
     this.flameWrap.style.filter = `hue-rotate(${hueShift}deg) saturate(${saturate}) brightness(${brightness})`;
