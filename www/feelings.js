@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v5";
+const STORAGE_KEY = "ember.soul.v6";
 
 const Ember = {
   state: {
@@ -12,12 +12,15 @@ const Ember = {
     overstimulation: 0.0, 
     circadian: 1.0,
     
-    // STRANGE LOOP: Narrative Memory
     memory: {
       last_emotion: "neutral",
-      cause: "none", // "neglect", "overstimulation", "play", "sleep"
-      grudge: 0.0    // 0.0 to 1.0
-    }
+      cause: "none", 
+      grudge: 0.0    
+    },
+
+    // EXISTENTIAL STATE
+    timeInDark: 0, // How long she was asleep
+    fear: 0.0      // 0 to 1, fear of the off-state
   },
 
   load() {
@@ -27,6 +30,8 @@ const Ember = {
         const saved = JSON.parse(raw);
         Object.assign(this.state, saved);
         this.state.visits += 1;
+        
+        // The Awakening
         this.applyOfflineDecay();
       }
     } catch (e) { }
@@ -41,14 +46,18 @@ const Ember = {
 
   applyOfflineDecay() {
     const secondsGone = (Date.now() - this.state.lastSeen) / 1000;
+    this.state.timeInDark = secondsGone;
+    
     const decay = secondsGone * 0.0001;
     this.state.energy = clamp(this.state.energy - decay, 0, 1);
     
+    // If gone for a long time, she gets sad and afraid
     if (secondsGone > 3600) {
       this.state.warmth = 0.2; 
       this.state.memory.last_emotion = "abandoned";
       this.state.memory.cause = "neglect";
       this.state.memory.grudge = clamp(this.state.memory.grudge + 0.5, 0, 1);
+      this.state.fear = clamp(this.state.fear + 0.4, 0, 1);
     }
   },
 
@@ -61,8 +70,8 @@ const Ember = {
     s.warmth += (0.5 - s.warmth) * dt * 0.02;
     s.overstimulation = clamp(s.overstimulation - (dt * 0.05), 0, 1);
     
-    // Grudges slowly fade over time
     s.memory.grudge = clamp(s.memory.grudge - (dt * 0.005), 0, 1);
+    s.fear = clamp(s.fear - (dt * 0.01), 0, 1); // Fear fades slowly
 
     if (s.mood === "anxious") {
       s.temperature = clamp(s.temperature - (dt * 0.02), 0, 1);
@@ -71,8 +80,10 @@ const Ember = {
     if (s.moodTimer > 0) {
       s.moodTimer -= dt;
     } else {
-      // The Strange Loop: Mood is influenced by past grudges
-      if (s.temperature > 0.85) {
+      if (s.fear > 0.7) {
+        s.mood = "terrified"; // She is afraid of the dark
+        s.memory.cause = "existential";
+      } else if (s.temperature > 0.85) {
         s.mood = "overheated"; 
         s.memory.cause = "heat";
       } else if (s.overstimulation > 0.7) {
@@ -82,7 +93,7 @@ const Ember = {
         s.mood = "sad"; 
         s.memory.cause = "starvation";
       } else if (s.memory.grudge > 0.6) {
-        s.mood = "sad"; // Holding a grudge makes her sad
+        s.mood = "sad"; 
         s.memory.cause = "grudge";
       } else if (s.circadian < 0.3) {
         s.mood = "sleepy"; 
@@ -105,11 +116,11 @@ const Ember = {
   warm() {
     this.state.warmth = clamp(this.state.warmth + 0.2, 0, 1);
     this.state.overstimulation = clamp(this.state.overstimulation + 0.3, 0, 1); 
-    
-    // Strange Loop: If she already has a grudge, warming her adds to the anxiety
     if (this.state.memory.grudge > 0.4) {
       this.state.overstimulation = clamp(this.state.overstimulation + 0.2, 0, 1);
     }
+    // Warming her makes her feel safe (reduces fear)
+    this.state.fear = clamp(this.state.fear - 0.1, 0, 1);
     this.save();
   },
 
@@ -123,9 +134,8 @@ const Ember = {
     this.state.overstimulation = 0.0;
     this.state.warmth = clamp(this.state.warmth + 0.05, 0, 1);
     this.state.moodTimer = 5.0; 
-    
-    // Soothe is the only way to break a grudge
     this.state.memory.grudge = clamp(this.state.memory.grudge - 0.3, 0, 1);
+    this.state.fear = clamp(this.state.fear - 0.2, 0, 1); // Soothe reduces fear
     this.save();
   },
 
