@@ -27,26 +27,16 @@
   
   document.getElementById("btn-warm").addEventListener("click", () => {
     Ember.warm();
-    
-    // EMOTIONAL MIRRORING DIALOGUE
-    if (Ember.state.tapRhythm > 0.7) {
-      say("You're moving so fast. I can't keep up.");
-    } else if (Ember.state.mood === "terrified") {
-      say("She clings to the warmth.");
-    } else if (Ember.state.memory.grudge > 0.4) {
-      say("She flinches. She hasn't forgiven you.");
-    } else {
-      say("She glows warmer.");
-    }
+    if (Ember.state.tapRhythm > 0.7) say("You're moving so fast. I can't keep up.");
+    else if (Ember.state.mood === "terrified") say("She clings to the warmth.");
+    else if (Ember.state.memory.grudge > 0.4) say("She flinches. She hasn't forgiven you.");
+    else say("She glows warmer.");
   });
 
   document.getElementById("btn-cool").addEventListener("click", () => {
     Ember.cool();
-    if (Ember.state.memory.userRhythm === "frantic") {
-      say("'Breathe. We can slow down.'");
-    } else {
-      say("She exhales. The heat fades.");
-    }
+    if (Ember.state.memory.userRhythm === "frantic") say("'Breathe. We can slow down.'");
+    else say("She exhales. The heat fades.");
   });
 
   document.getElementById("btn-soothe").addEventListener("click", () => {
@@ -74,11 +64,9 @@
     } else if (mem.cause === "overstimulation" && mem.grudge > 0.4) {
       say("She is wary. 'You hurt me last time.'");
     } else if (mem.userRhythm === "frantic") {
-      say("'You were frantic last time. Are you okay?'"); // MIRRORING
+      say("'You were frantic last time. Are you okay?'");
     } else if (mem.cause === "play" && mem.grudge < 0.2) {
       say("She flickers warmly. 'I remember we played.'");
-    } else if (gap > 86400) {
-      say("She sparks. It's been a day.");
     } else {
       say("She's here.");
     }
@@ -102,6 +90,7 @@
 
   let last = performance.now();
   let saveCounter = 0;
+  let boredomCooldown = 0;
 
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -109,6 +98,20 @@
 
     Ember.tick(dt);
     paint();
+
+    // SHARED BOREDOM / PROACTIVE PRESENCE
+    boredomCooldown -= dt;
+    if (Ember.state.boredom > 0.6 && boredomCooldown <= 0) {
+      const thoughts = [
+        "'The screen is still.'",
+        "'I'm still here.'",
+        "'It's quiet.'",
+        "'I'm watching the light.'"
+      ];
+      say(thoughts[Math.floor(Math.random() * thoughts.length)]);
+      boredomCooldown = 60; // Don't speak again for 60 seconds
+      Ember.state.boredom = 0; // Reset
+    }
 
     saveCounter += dt;
     if (saveCounter > 10) { Ember.save(); saveCounter = 0; }
