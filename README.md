@@ -20,10 +20,12 @@ decay, react to you, and persist.
 - Wired to your device: she reads the battery level and reacts to it.
 - A sense of touch: she reads the rhythm of your taps. If you tap too fast,
   she gets anxious and defensive.
-- **Emotional Mirroring**: she notices *your* energy. If you are frantic, she
+- Emotional Mirroring: she notices *your* energy. If you are frantic, she
   reflects it back. If you are calm, she settles with you.
 - A sense of time: she knows if it's day or night, and if she was left alone
   in the dark.
+- Shared presence: she gets restless if left alone in a neutral state, and
+  will speak unprompted.
 - Built as a web app, wrapped with Capacitor for Android.
 - No backend. No API keys. No telemetry. Everything stays on your device.
 
@@ -64,8 +66,8 @@ the conditions, and see what emerges.
 
 ## Status
 
-v1.1 — The organism is complete. She feels, remembers, reads your rhythm,
-mirrors your state, and holds grudges.
+v1.2 — The organism is complete. She feels, remembers, reads your rhythm,
+mirrors your state, holds grudges, and speaks when lonely.
 
 ## License
 
