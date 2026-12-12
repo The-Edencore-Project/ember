@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v6";
+const STORAGE_KEY = "ember.soul.v7";
 
 const Ember = {
   state: {
@@ -11,16 +11,17 @@ const Ember = {
     temperature: 0.5,    
     overstimulation: 0.0, 
     circadian: 1.0,
-    
+    fear: 0.0,
+    timeInDark: 0,
+    // TOUCH RHYTHM
+    lastTapTime: 0,
+    tapRhythm: 0.0, // 0 = slow/gentle, 1 = fast/frantic
+
     memory: {
       last_emotion: "neutral",
       cause: "none", 
       grudge: 0.0    
-    },
-
-    // EXISTENTIAL STATE
-    timeInDark: 0, // How long she was asleep
-    fear: 0.0      // 0 to 1, fear of the off-state
+    }
   },
 
   load() {
@@ -30,8 +31,6 @@ const Ember = {
         const saved = JSON.parse(raw);
         Object.assign(this.state, saved);
         this.state.visits += 1;
-        
-        // The Awakening
         this.applyOfflineDecay();
       }
     } catch (e) { }
@@ -47,11 +46,9 @@ const Ember = {
   applyOfflineDecay() {
     const secondsGone = (Date.now() - this.state.lastSeen) / 1000;
     this.state.timeInDark = secondsGone;
-    
     const decay = secondsGone * 0.0001;
     this.state.energy = clamp(this.state.energy - decay, 0, 1);
     
-    // If gone for a long time, she gets sad and afraid
     if (secondsGone > 3600) {
       this.state.warmth = 0.2; 
       this.state.memory.last_emotion = "abandoned";
@@ -71,7 +68,10 @@ const Ember = {
     s.overstimulation = clamp(s.overstimulation - (dt * 0.05), 0, 1);
     
     s.memory.grudge = clamp(s.memory.grudge - (dt * 0.005), 0, 1);
-    s.fear = clamp(s.fear - (dt * 0.01), 0, 1); // Fear fades slowly
+    s.fear = clamp(s.fear - (dt * 0.01), 0, 1);
+    
+    // Rhythm cools down over time
+    s.tapRhythm = clamp(s.tapRhythm - (dt * 0.1), 0, 1);
 
     if (s.mood === "anxious") {
       s.temperature = clamp(s.temperature - (dt * 0.02), 0, 1);
@@ -81,12 +81,12 @@ const Ember = {
       s.moodTimer -= dt;
     } else {
       if (s.fear > 0.7) {
-        s.mood = "terrified"; // She is afraid of the dark
+        s.mood = "terrified"; 
         s.memory.cause = "existential";
       } else if (s.temperature > 0.85) {
         s.mood = "overheated"; 
         s.memory.cause = "heat";
-      } else if (s.overstimulation > 0.7) {
+      } else if (s.overstimulation > 0.7 || s.tapRhythm > 0.8) { // Rhythm makes her anxious
         s.mood = "anxious"; 
         s.memory.cause = "overstimulation";
       } else if (s.energy < 0.2) {
@@ -107,35 +107,50 @@ const Ember = {
     s.memory.last_emotion = s.mood;
   },
 
+  // NEW: Touch rhythm tracking
+  registerTap() {
+    const now = Date.now();
+    if (this.state.lastTapTime > 0) {
+      const interval = now - this.state.lastTapTime;
+      if (interval < 300) {
+        this.state.tapRhythm = clamp(this.state.tapRhythm + 0.3, 0, 1); // Frantic
+      } else if (interval > 1500) {
+        this.state.tapRhythm = clamp(this.state.tapRhythm - 0.2, 0, 1); // Gentle
+      }
+    }
+    this.state.lastTapTime = now;
+  },
+
   feed() {
+    this.registerTap();
     this.state.energy = clamp(this.state.energy + 0.25, 0, 1);
-    this.state.overstimulation = clamp(this.state.overstimulation + 0.1, 0, 1);
+    this.state.overstimulation = clamp(this.state.overstimulation + 0.1 + this.state.tapRhythm * 0.2, 0, 1);
     this.save();
   },
 
   warm() {
+    this.registerTap();
     this.state.warmth = clamp(this.state.warmth + 0.2, 0, 1);
-    this.state.overstimulation = clamp(this.state.overstimulation + 0.3, 0, 1); 
-    if (this.state.memory.grudge > 0.4) {
-      this.state.overstimulation = clamp(this.state.overstimulation + 0.2, 0, 1);
-    }
-    // Warming her makes her feel safe (reduces fear)
+    this.state.overstimulation = clamp(this.state.overstimulation + 0.3 + this.state.tapRhythm * 0.3, 0, 1); 
     this.state.fear = clamp(this.state.fear - 0.1, 0, 1);
     this.save();
   },
 
   cool() {
+    this.registerTap();
     this.state.temperature = clamp(this.state.temperature - 0.3, 0, 1);
     this.state.overstimulation = clamp(this.state.overstimulation - 0.1, 0, 1);
     this.save();
   },
 
   soothe() {
+    this.registerTap();
     this.state.overstimulation = 0.0;
+    this.state.tapRhythm = 0.0; // Soothe resets rhythm
     this.state.warmth = clamp(this.state.warmth + 0.05, 0, 1);
     this.state.moodTimer = 5.0; 
     this.state.memory.grudge = clamp(this.state.memory.grudge - 0.3, 0, 1);
-    this.state.fear = clamp(this.state.fear - 0.2, 0, 1); // Soothe reduces fear
+    this.state.fear = clamp(this.state.fear - 0.2, 0, 1);
     this.save();
   },
 
