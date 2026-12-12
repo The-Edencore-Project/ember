@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v9";
+const STORAGE_KEY = "ember.soul.v10";
 
 const Ember = {
   state: {
@@ -16,7 +16,8 @@ const Ember = {
     
     lastTapTime: 0,
     tapRhythm: 0.0, 
-    boredom: 0.0, // NEW: Shared presence
+    boredom: 0.0,
+    reliefTimer: 0, // NEW: Tracks the physical relief animation
 
     memory: {
       last_emotion: "neutral",
@@ -72,12 +73,13 @@ const Ember = {
     s.memory.grudge = clamp(s.memory.grudge - (dt * 0.005), 0, 1);
     s.fear = clamp(s.fear - (dt * 0.01), 0, 1);
     s.tapRhythm = clamp(s.tapRhythm - (dt * 0.1), 0, 1);
+    
+    if (s.reliefTimer > 0) s.reliefTimer -= dt;
 
-    // Boredom rises if she is neutral and no one is tapping
     if (s.mood === "neutral") {
       s.boredom = clamp(s.boredom + (dt * 0.01), 0, 1);
     } else {
-      s.boredom = 0.0; // Reset if mood changes
+      s.boredom = 0.0; 
     }
 
     if (s.mood === "anxious") {
@@ -131,8 +133,7 @@ const Ember = {
     } else if (this.state.tapRhythm < 0.2) {
       this.state.memory.userRhythm = "calm";
     }
-    
-    this.state.boredom = 0.0; // Tapping resets boredom
+    this.state.boredom = 0.0;
   },
 
   feed() {
@@ -165,6 +166,7 @@ const Ember = {
     this.state.moodTimer = 5.0; 
     this.state.memory.grudge = clamp(this.state.memory.grudge - 0.3, 0, 1);
     this.state.fear = clamp(this.state.fear - 0.2, 0, 1);
+    this.state.reliefTimer = 2.0; // Trigger the animation
     this.save();
   },
 
