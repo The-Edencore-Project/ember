@@ -27,7 +27,8 @@
   
   document.getElementById("btn-warm").addEventListener("click", () => {
     Ember.warm();
-    if (Ember.state.mood === "terrified") say("She clings to the warmth.");
+    if (Ember.state.tapRhythm > 0.7) say("She flinches. 'You're too fast.'");
+    else if (Ember.state.mood === "terrified") say("She clings to the warmth.");
     else if (Ember.state.memory.grudge > 0.4) say("She flinches. She hasn't forgiven you.");
     else if (Ember.state.mood === "overheated") say("She recoils. It's too hot.");
     else if (Ember.state.mood === "anxious") say("Stop poking me!");
@@ -53,7 +54,6 @@
     voiceTimer = setTimeout(() => { voiceEl.style.opacity = "0.2"; }, 4000);
   }
 
-  // EXISTENTIAL GREETING
   function greet() {
     const gap = Ember.absence();
     const mem = Ember.state.memory;
