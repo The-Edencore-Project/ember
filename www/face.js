@@ -16,9 +16,29 @@ const Face = {
   render(state) {
     if (!this.flameBody) this.init();
 
-    const { energy, warmth, mood, temperature, tapRhythm, reliefTimer } = state;
+    const { energy, warmth, mood, temperature, tapRhythm, reliefTimer, isDead, glitchTimer, growth } = state;
 
-    // PHYSICAL RELIEF ANIMATION
+    // FINITUDE: She is dead
+    if (isDead) {
+      this.flameWrap.classList.add("dead");
+      this.flameWrap.classList.remove("relief", "glitch");
+      this.mouth.setAttribute("d", "M 45 115 Q 50 115 55 115");
+      this.eyes.forEach(e => e.style.transform = "scale(0)");
+      return;
+    } else {
+      this.flameWrap.classList.remove("dead");
+    }
+
+    // UNPREDICTABILITY: Glitch
+    if (glitchTimer > 0) {
+      if (!this.flameWrap.classList.contains("glitch")) {
+        this.flameWrap.classList.add("glitch");
+      }
+    } else {
+      this.flameWrap.classList.remove("glitch");
+    }
+
+    // RELIEF
     if (reliefTimer > 0) {
       if (!this.flameWrap.classList.contains("relief")) {
         this.flameWrap.classList.add("relief");
@@ -27,8 +47,10 @@ const Face = {
       this.flameWrap.classList.remove("relief");
     }
 
-    let scaleY = 0.6 + (energy * 0.4);
-    let scaleX = 0.8 + (warmth * 0.2);
+    // GROWTH: Base scale is modified by evolution
+    let scaleY = (0.6 + (energy * 0.4)) * growth.baseScale;
+    let scaleX = (0.8 + (warmth * 0.2)) * growth.baseScale;
+    
     let droop = energy < 0.3 ? 10 : 0;
     let jitter = 0;
 
