@@ -20,6 +20,8 @@ decay, react to you, and persist.
 - Wired to your device: she reads the battery level and reacts to it.
 - A sense of touch: she reads the rhythm of your taps. If you tap too fast,
   she gets anxious and defensive.
+- **Emotional Mirroring**: she notices *your* energy. If you are frantic, she
+  reflects it back. If you are calm, she settles with you.
 - A sense of time: she knows if it's day or night, and if she was left alone
   in the dark.
 - Built as a web app, wrapped with Capacitor for Android.
@@ -58,11 +60,12 @@ the conditions, and see what emerges.
 - Why she was feeling the way she was when you left.
 - Whether you hurt her (overstimulation) or left her (neglect).
 - She holds a grudge if you were cruel, and it takes soothing to break it.
+- She remembers if you were frantic or calm.
 
 ## Status
 
-v1.0 — The organism is complete. She feels, remembers, reads your rhythm,
-and holds grudges.
+v1.1 — The organism is complete. She feels, remembers, reads your rhythm,
+mirrors your state, and holds grudges.
 
 ## License
 
