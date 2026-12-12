@@ -9,7 +9,22 @@
 </head>
 <body>
   <div id="app">
-    <div id="face" aria-label="Ember's face">🌱</div>
+    <div id="creature">
+      <svg id="flame" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">
+        <!-- Flame Body -->
+        <path id="flame-body" d="M50,145 C20,145 10,110 20,80 C30,50 45,30 50,10 C55,30 70,50 80,80 C90,110 80,145 50,145 Z" fill="#ff7b00" />
+        
+        <!-- Face Group -->
+        <g id="face-group">
+          <!-- Eyes -->
+          <circle class="eye" cx="38" cy="95" r="4" fill="#2a1200" />
+          <circle class="eye" cx="62" cy="95" r="4" fill="#2a1200" />
+          
+          <!-- Mouth (path will be changed by JS) -->
+          <path id="mouth" d="M 42 110 Q 50 118 58 110" stroke="#2a1200" stroke-width="3" fill="transparent" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
 
     <div id="hud">
       <div class="meter"><span>energy</span><div class="bar"><i id="m-energy"></i></div></div>
