@@ -1,9 +1,5 @@
-// Ember's wiring — tick loop, HUD, actions, voice.
-
 (function () {
   Ember.load();
-
-  // Initialize the new SVG face
   Face.init();
 
   const mEnergy = document.getElementById("m-energy");
@@ -53,8 +49,6 @@
     mEnergy.style.width = (s.energy * 100) + "%";
     mWarmth.style.width = (s.warmth * 100) + "%";
     mMood.style.width   = (s.mood   * 100) + "%";
-    
-    // Pass state to the new SVG renderer
     Face.render(s);
   }
 
