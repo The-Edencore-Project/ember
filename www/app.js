@@ -12,11 +12,7 @@
       try {
         const info = await window.Capacitor.Plugins.Device.getBatteryInfo();
         if (info.batteryLevel !== undefined) Ember.state.energy = info.batteryLevel; 
-        
-        // Fake temperature logic: if device is charging, she heats up
-        if (info.isCharging) {
-          Ember.state.temperature = clamp(Ember.state.temperature + 0.1, 0, 1);
-        }
+        if (info.isCharging) Ember.state.temperature = clamp(Ember.state.temperature + 0.1, 0, 1);
       } catch (e) { }
     }
   }
@@ -31,13 +27,14 @@
   
   document.getElementById("btn-warm").addEventListener("click", () => {
     Ember.warm();
-    if (Ember.state.mood === "overheated") say("She recoils. It's too hot.");
+    if (Ember.state.memory.grudge > 0.4) {
+      say("She flinches. She hasn't forgiven you.");
+    } else if (Ember.state.mood === "overheated") say("She recoils. It's too hot.");
     else if (Ember.state.mood === "anxious") say("Stop poking me!");
     else if (Ember.state.mood === "playful") say("She spins wildly!");
     else say("She glows warmer.");
   });
 
-  // NEW BUTTONS
   document.getElementById("btn-cool").addEventListener("click", () => {
     Ember.cool();
     say("She exhales. The heat fades.");
@@ -56,11 +53,22 @@
     voiceTimer = setTimeout(() => { voiceEl.style.opacity = "0.2"; }, 4000);
   }
 
+  // THE STRANGE LOOP: Narrative Greeting
   function greet() {
     const gap = Ember.absence();
-    if (Ember.state.mood === "sad") say("She is dim. She looks like she missed you, or she's mad.");
-    else if (gap > 86400) say("She sparks. It's been a day.");
-    else say("She's here.");
+    const mem = Ember.state.memory;
+    
+    if (mem.cause === "neglect" && mem.grudge > 0.4) {
+      say("She is dim. 'You left me alone.'");
+    } else if (mem.cause === "overstimulation" && mem.grudge > 0.4) {
+      say("She is wary. 'You hurt me last time.'");
+    } else if (mem.cause === "play" && mem.grudge < 0.2) {
+      say("She flickers warmly. 'I remember we played.'");
+    } else if (gap > 86400) {
+      say("She sparks. It's been a day.");
+    } else {
+      say("She's here.");
+    }
   }
   greet();
 
