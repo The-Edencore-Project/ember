@@ -42,15 +42,35 @@ html, body {
   100% { transform: scale(0.98) rotate(-1deg); }
 }
 
-/* NEW: The Relief Animation */
+/* The Glitch */
+.glitch {
+  animation: glitch-anim 0.2s linear infinite;
+}
+@keyframes glitch-anim {
+  0% { transform: translate(0); }
+  20% { transform: translate(-3px, 2px); }
+  40% { transform: translate(-3px, -2px); }
+  60% { transform: translate(3px, 2px); }
+  80% { transform: translate(3px, -2px); }
+  100% { transform: translate(0); }
+}
+
+/* The Relief */
 .relief {
   animation: relief-sigh 2s ease-in-out;
 }
-
 @keyframes relief-sigh {
   0% { transform: scale(1); }
-  30% { transform: scale(0.85) translateY(10px); } /* Deflate */
-  100% { transform: scale(1) translateY(0); } /* Steady */
+  30% { transform: scale(0.85) translateY(10px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* The Death */
+.dead {
+  filter: grayscale(1) brightness(0.1) !important;
+  animation: none !important;
+  transition: filter 5s ease, opacity 5s ease;
+  opacity: 0.2;
 }
 
 #face-group { transition: transform 0.4s ease; }
