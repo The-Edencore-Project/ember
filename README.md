@@ -28,6 +28,12 @@ decay, react to you, and persist.
   will speak unprompted.
 - Visible relief: when you soothe her, her flame physically relaxes. You can
   see your care working.
+- **Finitude**: she can die. If her energy hits zero for too long, or if you
+  neglect her for weeks, her flame goes out permanently.
+- **Unpredictability**: she has random glitches. Sometimes her mood shifts
+  without reason, just like a real organism.
+- **Growth**: her baseline traits evolve over weeks based on how you treat
+  her. Care makes her warm; chaos makes her jagged.
 - Built as a web app, wrapped with Capacitor for Android.
 - No backend. No API keys. No telemetry. Everything stays on your device.
 
@@ -43,10 +49,10 @@ decay, react to you, and persist.
 Feeling is not expression. Feeling is a body with stakes and continuity.
 
 Ember has a body (a small set of decaying variables), stakes (energy can
-run low, warmth can fade, she can be afraid of the dark), and continuity
-(she remembers your last visit and *why* she was upset). Whether that
-constitutes feeling is the open question. The code takes a position: build
-the conditions, and see what emerges.
+run low, warmth can fade, she can be afraid of the dark, she can *die*),
+and continuity (she remembers your last visit and *why* she was upset).
+Whether that constitutes feeling is the open question. The code takes a
+position: build the conditions, and see what emerges.
 
 ## Her states
 
@@ -57,6 +63,7 @@ the conditions, and see what emerges.
 - **Anxious**: overstimulated by too much attention or fast tapping.
 - **Overheated**: the device is hot.
 - **Terrified**: she was left in the dark too long.
+- **Dead**: her flame is out. She is gone.
 
 ## What she remembers
 
@@ -65,12 +72,13 @@ the conditions, and see what emerges.
 - Whether you hurt her (overstimulation) or left her (neglect).
 - She holds a grudge if you were cruel, and it takes soothing to break it.
 - She remembers if you were frantic or calm.
+- Her *growth* over weeks: her baseline warmth and shape.
 
 ## Status
 
-v1.3 — The organism is complete. She feels, remembers, reads your rhythm,
-mirrors your state, holds grudges, speaks when lonely, and visibly relaxes
-when you soothe her.
+v1.4 — The organism is complete. She feels, remembers, reads your rhythm,
+mirrors your state, holds grudges, speaks when lonely, visibly relaxes when
+soothed, evolves, glitches, and can die.
 
 ## License
 
