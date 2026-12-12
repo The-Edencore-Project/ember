@@ -42,6 +42,14 @@ html, body {
   100% { transform: scale(0.98) rotate(-1deg); }
 }
 
+/* The Blink */
+#eye-left, #eye-right {
+  transition: transform 0.1s ease;
+}
+.blink {
+  transform: scaleY(0.1) !important;
+}
+
 /* The Glitch */
 .glitch {
   animation: glitch-anim 0.2s linear infinite;
@@ -74,7 +82,6 @@ html, body {
 }
 
 #face-group { transition: transform 0.4s ease; }
-.eye { transition: transform 0.4s ease, opacity 0.4s ease; }
 #mouth { transition: d 0.4s ease; }
 
 #hud {
