@@ -42,17 +42,9 @@ html, body {
   100% { transform: scale(0.98) rotate(-1deg); }
 }
 
-#face-group {
-  transition: transform 0.4s ease;
-}
-
-.eye {
-  transition: transform 0.4s ease, opacity 0.4s ease;
-}
-
-#mouth {
-  transition: d 0.4s ease;
-}
+#face-group { transition: transform 0.4s ease; }
+.eye { transition: transform 0.4s ease, opacity 0.4s ease; }
+#mouth { transition: d 0.4s ease; }
 
 #hud {
   width: 100%;
