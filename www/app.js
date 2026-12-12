@@ -7,50 +7,45 @@
   const mMood   = document.getElementById("m-mood");
   const voiceEl = document.getElementById("voice");
 
-  // --- HARDWARE: BATTERY & TEMPERATURE ---
   async function readHardware() {
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Device) {
       try {
         const info = await window.Capacitor.Plugins.Device.getBatteryInfo();
-        if (info.batteryLevel !== undefined) {
-          Ember.state.energy = info.batteryLevel; 
+        if (info.batteryLevel !== undefined) Ember.state.energy = info.batteryLevel; 
+        
+        // Fake temperature logic: if device is charging, she heats up
+        if (info.isCharging) {
+          Ember.state.temperature = clamp(Ember.state.temperature + 0.1, 0, 1);
         }
-        // Plugin provides battery temperature in Celsius sometimes, or battery state
-        if (info.batteryState === "full" || info.isCharging) {
-           // If charging, assume device is warm
-           Ember.state.temperature = clamp(Ember.state.temperature + 0.1, 0, 1);
-        }
-      } catch (e) {
-        console.log("Hardware read failed", e);
-      }
+      } catch (e) { }
     }
   }
 
   setInterval(readHardware, 30000);
   readHardware(); 
 
-  // --- ACTIONS ---
   document.getElementById("btn-feed").addEventListener("click", () => {
-    if (Ember.state.energy >= 1.0) {
-      say("She is already full from the charger.");
-    } else {
-      Ember.feed();
-      say("Ember flares up.");
-    }
+    if (Ember.state.energy >= 1.0) say("She is already full from the charger.");
+    else { Ember.feed(); say("Ember flares up."); }
   });
   
   document.getElementById("btn-warm").addEventListener("click", () => {
     Ember.warm();
     if (Ember.state.mood === "overheated") say("She recoils. It's too hot.");
     else if (Ember.state.mood === "anxious") say("Stop poking me!");
-    else if (Ember.state.mood === "sleepy") say("She grumbles in her sleep.");
     else if (Ember.state.mood === "playful") say("She spins wildly!");
     else say("She glows warmer.");
   });
-  
-  document.getElementById("btn-rest").addEventListener("click", () => {
-    Ember.rest();
-    say("She settles into a soft flicker.");
+
+  // NEW BUTTONS
+  document.getElementById("btn-cool").addEventListener("click", () => {
+    Ember.cool();
+    say("She exhales. The heat fades.");
+  });
+
+  document.getElementById("btn-soothe").addEventListener("click", () => {
+    Ember.soothe();
+    say("She calms down.");
   });
 
   let voiceTimer = null;
