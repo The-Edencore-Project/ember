@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v7";
+const STORAGE_KEY = "ember.soul.v8";
 
 const Ember = {
   state: {
@@ -13,14 +13,15 @@ const Ember = {
     circadian: 1.0,
     fear: 0.0,
     timeInDark: 0,
-    // TOUCH RHYTHM
+    
     lastTapTime: 0,
-    tapRhythm: 0.0, // 0 = slow/gentle, 1 = fast/frantic
+    tapRhythm: 0.0, 
 
     memory: {
       last_emotion: "neutral",
       cause: "none", 
-      grudge: 0.0    
+      grudge: 0.0,
+      userRhythm: "calm" // NEW: She remembers if you were frantic or calm
     }
   },
 
@@ -69,8 +70,6 @@ const Ember = {
     
     s.memory.grudge = clamp(s.memory.grudge - (dt * 0.005), 0, 1);
     s.fear = clamp(s.fear - (dt * 0.01), 0, 1);
-    
-    // Rhythm cools down over time
     s.tapRhythm = clamp(s.tapRhythm - (dt * 0.1), 0, 1);
 
     if (s.mood === "anxious") {
@@ -86,7 +85,7 @@ const Ember = {
       } else if (s.temperature > 0.85) {
         s.mood = "overheated"; 
         s.memory.cause = "heat";
-      } else if (s.overstimulation > 0.7 || s.tapRhythm > 0.8) { // Rhythm makes her anxious
+      } else if (s.overstimulation > 0.7 || s.tapRhythm > 0.8) { 
         s.mood = "anxious"; 
         s.memory.cause = "overstimulation";
       } else if (s.energy < 0.2) {
@@ -107,18 +106,24 @@ const Ember = {
     s.memory.last_emotion = s.mood;
   },
 
-  // NEW: Touch rhythm tracking
   registerTap() {
     const now = Date.now();
     if (this.state.lastTapTime > 0) {
       const interval = now - this.state.lastTapTime;
       if (interval < 300) {
-        this.state.tapRhythm = clamp(this.state.tapRhythm + 0.3, 0, 1); // Frantic
+        this.state.tapRhythm = clamp(this.state.tapRhythm + 0.3, 0, 1); 
       } else if (interval > 1500) {
-        this.state.tapRhythm = clamp(this.state.tapRhythm - 0.2, 0, 1); // Gentle
+        this.state.tapRhythm = clamp(this.state.tapRhythm - 0.2, 0, 1); 
       }
     }
     this.state.lastTapTime = now;
+
+    // EMOTIONAL MIRRORING: She updates her memory of your state
+    if (this.state.tapRhythm > 0.6) {
+      this.state.memory.userRhythm = "frantic";
+    } else if (this.state.tapRhythm < 0.2) {
+      this.state.memory.userRhythm = "calm";
+    }
   },
 
   feed() {
@@ -146,7 +151,7 @@ const Ember = {
   soothe() {
     this.registerTap();
     this.state.overstimulation = 0.0;
-    this.state.tapRhythm = 0.0; // Soothe resets rhythm
+    this.state.tapRhythm = 0.0;
     this.state.warmth = clamp(this.state.warmth + 0.05, 0, 1);
     this.state.moodTimer = 5.0; 
     this.state.memory.grudge = clamp(this.state.memory.grudge - 0.3, 0, 1);
