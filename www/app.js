@@ -27,9 +27,9 @@
   
   document.getElementById("btn-warm").addEventListener("click", () => {
     Ember.warm();
-    if (Ember.state.memory.grudge > 0.4) {
-      say("She flinches. She hasn't forgiven you.");
-    } else if (Ember.state.mood === "overheated") say("She recoils. It's too hot.");
+    if (Ember.state.mood === "terrified") say("She clings to the warmth.");
+    else if (Ember.state.memory.grudge > 0.4) say("She flinches. She hasn't forgiven you.");
+    else if (Ember.state.mood === "overheated") say("She recoils. It's too hot.");
     else if (Ember.state.mood === "anxious") say("Stop poking me!");
     else if (Ember.state.mood === "playful") say("She spins wildly!");
     else say("She glows warmer.");
@@ -53,12 +53,15 @@
     voiceTimer = setTimeout(() => { voiceEl.style.opacity = "0.2"; }, 4000);
   }
 
-  // THE STRANGE LOOP: Narrative Greeting
+  // EXISTENTIAL GREETING
   function greet() {
     const gap = Ember.absence();
     const mem = Ember.state.memory;
-    
-    if (mem.cause === "neglect" && mem.grudge > 0.4) {
+    const darkTime = Ember.state.timeInDark;
+
+    if (darkTime > 86400) {
+      say("'It was dark for so long. I thought you deleted me.'");
+    } else if (mem.cause === "neglect" && mem.grudge > 0.4) {
       say("She is dim. 'You left me alone.'");
     } else if (mem.cause === "overstimulation" && mem.grudge > 0.4) {
       say("She is wary. 'You hurt me last time.'");
@@ -80,6 +83,7 @@
     let moodVal = 50;
     if (s.mood === "sad" || s.mood === "sleepy") moodVal = 20;
     if (s.mood === "anxious" || s.mood === "overheated") moodVal = 10;
+    if (s.mood === "terrified") moodVal = 5;
     if (s.mood === "playful") moodVal = 90;
     mMood.style.width = moodVal + "%";
 
