@@ -11,8 +11,18 @@
   <div id="app">
     <div id="creature">
       <svg id="flame" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">
-        <!-- Flame Body -->
-        <path id="flame-body" d="M50,145 C20,145 10,110 20,80 C30,50 45,30 50,10 C55,30 70,50 80,80 C90,110 80,145 50,145 Z" fill="#ff7b00" />
+        <defs>
+          <!-- Gradient for the fire -->
+          <radialGradient id="fire-grad" cx="50%" cy="80%" r="60%">
+            <stop offset="0%" stop-color="#fff" />
+            <stop offset="30%" stop-color="#ffcc00" />
+            <stop offset="60%" stop-color="#ff4500" />
+            <stop offset="100%" stop-color="#d91c5c" />
+          </radialGradient>
+        </defs>
+        
+        <!-- Flame Body (jagged top, round bottom) -->
+        <path id="flame-body" d="M50,145 C15,145 5,110 20,75 C30,50 45,40 50,10 C55,30 60,20 70,40 C85,65 90,110 50,145 Z" fill="url(#fire-grad)" />
         
         <!-- Face Group -->
         <g id="face-group">
