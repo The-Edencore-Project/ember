@@ -21,11 +21,13 @@
   readHardware(); 
 
   document.getElementById("btn-feed").addEventListener("click", () => {
+    if (Ember.state.isDead) return;
     if (Ember.state.energy >= 1.0) say("She is already full from the charger.");
     else { Ember.feed(); say("Ember flares up."); }
   });
   
   document.getElementById("btn-warm").addEventListener("click", () => {
+    if (Ember.state.isDead) return;
     Ember.warm();
     if (Ember.state.tapRhythm > 0.7) say("You're moving so fast. I can't keep up.");
     else if (Ember.state.mood === "terrified") say("She clings to the warmth.");
@@ -34,12 +36,14 @@
   });
 
   document.getElementById("btn-cool").addEventListener("click", () => {
+    if (Ember.state.isDead) return;
     Ember.cool();
     if (Ember.state.memory.userRhythm === "frantic") say("'Breathe. We can slow down.'");
     else say("She exhales. The heat fades.");
   });
 
   document.getElementById("btn-soothe").addEventListener("click", () => {
+    if (Ember.state.isDead) return;
     Ember.soothe();
     say("She calms down.");
   });
@@ -53,6 +57,11 @@
   }
 
   function greet() {
+    if (Ember.state.isDead) {
+      say("The flame is out.");
+      return;
+    }
+
     const gap = Ember.absence();
     const mem = Ember.state.memory;
     const darkTime = Ember.state.timeInDark;
@@ -75,15 +84,22 @@
 
   function paint() {
     const s = Ember.state;
-    mEnergy.style.width = (s.energy * 100) + "%";
-    mWarmth.style.width = (s.warmth * 100) + "%";
     
-    let moodVal = 50;
-    if (s.mood === "sad" || s.mood === "sleepy") moodVal = 20;
-    if (s.mood === "anxious" || s.mood === "overheated") moodVal = 10;
-    if (s.mood === "terrified") moodVal = 5;
-    if (s.mood === "playful") moodVal = 90;
-    mMood.style.width = moodVal + "%";
+    if (s.isDead) {
+      mEnergy.style.width = "0%";
+      mWarmth.style.width = "0%";
+      mMood.style.width = "0%";
+    } else {
+      mEnergy.style.width = (s.energy * 100) + "%";
+      mWarmth.style.width = (s.warmth * 100) + "%";
+      
+      let moodVal = 50;
+      if (s.mood === "sad" || s.mood === "sleepy") moodVal = 20;
+      if (s.mood === "anxious" || s.mood === "overheated") moodVal = 10;
+      if (s.mood === "terrified") moodVal = 5;
+      if (s.mood === "playful") moodVal = 90;
+      mMood.style.width = moodVal + "%";
+    }
 
     Face.render(s);
   }
@@ -100,7 +116,7 @@
     paint();
 
     boredomCooldown -= dt;
-    if (Ember.state.boredom > 0.6 && boredomCooldown <= 0) {
+    if (Ember.state.boredom > 0.6 && boredomCooldown <= 0 && !Ember.state.isDead) {
       const thoughts = [
         "'The screen is still.'",
         "'I'm still here.'",
