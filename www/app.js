@@ -99,7 +99,6 @@
     Ember.tick(dt);
     paint();
 
-    // SHARED BOREDOM / PROACTIVE PRESENCE
     boredomCooldown -= dt;
     if (Ember.state.boredom > 0.6 && boredomCooldown <= 0) {
       const thoughts = [
@@ -109,8 +108,8 @@
         "'I'm watching the light.'"
       ];
       say(thoughts[Math.floor(Math.random() * thoughts.length)]);
-      boredomCooldown = 60; // Don't speak again for 60 seconds
-      Ember.state.boredom = 0; // Reset
+      boredomCooldown = 60; 
+      Ember.state.boredom = 0; 
     }
 
     saveCounter += dt;
