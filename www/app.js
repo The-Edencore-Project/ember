@@ -27,18 +27,26 @@
   
   document.getElementById("btn-warm").addEventListener("click", () => {
     Ember.warm();
-    if (Ember.state.tapRhythm > 0.7) say("She flinches. 'You're too fast.'");
-    else if (Ember.state.mood === "terrified") say("She clings to the warmth.");
-    else if (Ember.state.memory.grudge > 0.4) say("She flinches. She hasn't forgiven you.");
-    else if (Ember.state.mood === "overheated") say("She recoils. It's too hot.");
-    else if (Ember.state.mood === "anxious") say("Stop poking me!");
-    else if (Ember.state.mood === "playful") say("She spins wildly!");
-    else say("She glows warmer.");
+    
+    // EMOTIONAL MIRRORING DIALOGUE
+    if (Ember.state.tapRhythm > 0.7) {
+      say("You're moving so fast. I can't keep up.");
+    } else if (Ember.state.mood === "terrified") {
+      say("She clings to the warmth.");
+    } else if (Ember.state.memory.grudge > 0.4) {
+      say("She flinches. She hasn't forgiven you.");
+    } else {
+      say("She glows warmer.");
+    }
   });
 
   document.getElementById("btn-cool").addEventListener("click", () => {
     Ember.cool();
-    say("She exhales. The heat fades.");
+    if (Ember.state.memory.userRhythm === "frantic") {
+      say("'Breathe. We can slow down.'");
+    } else {
+      say("She exhales. The heat fades.");
+    }
   });
 
   document.getElementById("btn-soothe").addEventListener("click", () => {
@@ -65,6 +73,8 @@
       say("She is dim. 'You left me alone.'");
     } else if (mem.cause === "overstimulation" && mem.grudge > 0.4) {
       say("She is wary. 'You hurt me last time.'");
+    } else if (mem.userRhythm === "frantic") {
+      say("'You were frantic last time. Are you okay?'"); // MIRRORING
     } else if (mem.cause === "play" && mem.grudge < 0.2) {
       say("She flickers warmly. 'I remember we played.'");
     } else if (gap > 86400) {
