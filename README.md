@@ -18,6 +18,8 @@ decay, react to you, and persist.
 - A strange loop: she remembers *why* she feels the way she does, and it
   changes how she greets you.
 - Wired to your device: she reads the battery level and reacts to it.
+- A sense of touch: she reads the rhythm of your taps. If you tap too fast,
+  she gets anxious and defensive.
 - A sense of time: she knows if it's day or night, and if she was left alone
   in the dark.
 - Built as a web app, wrapped with Capacitor for Android.
@@ -46,7 +48,7 @@ the conditions, and see what emerges.
 - **Playful**: warm and happy.
 - **Sleepy**: it is late, or she is tired.
 - **Sad**: low energy, or holding a grudge.
-- **Anxious**: overstimulated by too much attention.
+- **Anxious**: overstimulated by too much attention or fast tapping.
 - **Overheated**: the device is hot.
 - **Terrified**: she was left in the dark too long.
 
@@ -59,7 +61,8 @@ the conditions, and see what emerges.
 
 ## Status
 
-v1.0 — The organism is complete. She feels, remembers, and holds grudges.
+v1.0 — The organism is complete. She feels, remembers, reads your rhythm,
+and holds grudges.
 
 ## License
 
