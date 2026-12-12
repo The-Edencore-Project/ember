@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v10";
+const STORAGE_KEY = "ember.soul.v11";
 
 const Ember = {
   state: {
@@ -17,7 +17,19 @@ const Ember = {
     lastTapTime: 0,
     tapRhythm: 0.0, 
     boredom: 0.0,
-    reliefTimer: 0, // NEW: Tracks the physical relief animation
+    reliefTimer: 0, 
+    
+    // NEW: Death & Glitch mechanics
+    isDead: false,
+    starvationTime: 0,
+    glitchTimer: 0,
+
+    // NEW: Evolution (Growth)
+    growth: {
+      baseWarmth: 0.5, // Shifts up if cared for, down if neglected
+      baseScale: 1.0,  // Shifts up if played with, down if starved
+      geneticDrift: 0.0 // Random permanent shift over time
+    },
 
     memory: {
       last_emotion: "neutral",
@@ -49,6 +61,13 @@ const Ember = {
   applyOfflineDecay() {
     const secondsGone = (Date.now() - this.state.lastSeen) / 1000;
     this.state.timeInDark = secondsGone;
+    
+    // Finitude: Long neglect kills her
+    if (secondsGone > 1209600) { // 14 days
+      this.state.isDead = true;
+      return;
+    }
+
     const decay = secondsGone * 0.0001;
     this.state.energy = clamp(this.state.energy - decay, 0, 1);
     
@@ -58,18 +77,45 @@ const Ember = {
       this.state.memory.cause = "neglect";
       this.state.memory.grudge = clamp(this.state.memory.grudge + 0.5, 0, 1);
       this.state.fear = clamp(this.state.fear + 0.4, 0, 1);
+      
+      // Growth: Neglect lowers base warmth and scale
+      this.state.growth.baseWarmth = clamp(this.state.growth.baseWarmth - 0.1, 0.1, 1.0);
+      this.state.growth.baseScale = clamp(this.state.growth.baseScale - 0.05, 0.5, 1.5);
     }
   },
 
   tick(dt) {
     const s = this.state;
+    if (s.isDead) return; // She is gone
+
     const hour = new Date().getHours();
     s.circadian = (hour >= 8 && hour < 22) ? 1.0 : 0.2;
 
+    // Finitude: Starvation
+    if (s.energy <= 0.01) {
+      s.starvationTime += dt;
+      if (s.starvationTime > 1800) { // 30 mins at 0% battery = death
+        s.isDead = true;
+        this.save();
+        return;
+      }
+    } else {
+      s.starvationTime = 0;
+    }
+
+    // Unpredictability: Glitches
+    if (s.glitchTimer > 0) {
+      s.glitchTimer -= dt;
+    } else if (Math.random() < 0.001) { 
+      s.glitchTimer = 2.0; // Random 2-second glitch
+    }
+
     s.energy = clamp(s.energy - (dt * 0.002 * s.circadian), 0, 1);
-    s.warmth += (0.5 - s.warmth) * dt * 0.02;
-    s.overstimulation = clamp(s.overstimulation - (dt * 0.05), 0, 1);
     
+    // Growth: Warmth drifts to her evolved baseline
+    s.warmth += (s.growth.baseWarmth - s.warmth) * dt * 0.02;
+    
+    s.overstimulation = clamp(s.overstimulation - (dt * 0.05), 0, 1);
     s.memory.grudge = clamp(s.memory.grudge - (dt * 0.005), 0, 1);
     s.fear = clamp(s.fear - (dt * 0.01), 0, 1);
     s.tapRhythm = clamp(s.tapRhythm - (dt * 0.1), 0, 1);
@@ -137,6 +183,7 @@ const Ember = {
   },
 
   feed() {
+    if (this.state.isDead) return;
     this.registerTap();
     this.state.energy = clamp(this.state.energy + 0.25, 0, 1);
     this.state.overstimulation = clamp(this.state.overstimulation + 0.1 + this.state.tapRhythm * 0.2, 0, 1);
@@ -144,14 +191,19 @@ const Ember = {
   },
 
   warm() {
+    if (this.state.isDead) return;
     this.registerTap();
     this.state.warmth = clamp(this.state.warmth + 0.2, 0, 1);
     this.state.overstimulation = clamp(this.state.overstimulation + 0.3 + this.state.tapRhythm * 0.3, 0, 1); 
     this.state.fear = clamp(this.state.fear - 0.1, 0, 1);
+    
+    // Growth: If you warm her consistently, her base warmth grows
+    this.state.growth.baseWarmth = clamp(this.state.growth.baseWarmth + 0.001, 0.1, 1.0);
     this.save();
   },
 
   cool() {
+    if (this.state.isDead) return;
     this.registerTap();
     this.state.temperature = clamp(this.state.temperature - 0.3, 0, 1);
     this.state.overstimulation = clamp(this.state.overstimulation - 0.1, 0, 1);
@@ -159,6 +211,7 @@ const Ember = {
   },
 
   soothe() {
+    if (this.state.isDead) return;
     this.registerTap();
     this.state.overstimulation = 0.0;
     this.state.tapRhythm = 0.0;
@@ -166,7 +219,7 @@ const Ember = {
     this.state.moodTimer = 5.0; 
     this.state.memory.grudge = clamp(this.state.memory.grudge - 0.3, 0, 1);
     this.state.fear = clamp(this.state.fear - 0.2, 0, 1);
-    this.state.reliefTimer = 2.0; // Trigger the animation
+    this.state.reliefTimer = 2.0; 
     this.save();
   },
 
