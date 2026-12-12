@@ -24,15 +24,12 @@ const Face = {
     let jitter = 0;
     let shake = 0;
 
-    // Autonomy: She physically leans away from you if anxious
     if (mood === "anxious" || mood === "overheated") {
       jitter = (Math.random() * 6 - 3);
-      scaleX *= 0.8; // Shrinks away
+      scaleX *= 0.8; 
     }
     if (mood === "overheated") { scaleY *= 1.2; }
     if (mood === "sleepy") { scaleY *= 0.8; droop = 15; }
-    
-    // NEW: Physical recoil
     if (mood === "anxious") shake = (Math.random() * 2 - 1);
 
     this.flameWrap.style.transform = 
