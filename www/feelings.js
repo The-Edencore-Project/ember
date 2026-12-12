@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v8";
+const STORAGE_KEY = "ember.soul.v9";
 
 const Ember = {
   state: {
@@ -16,12 +16,13 @@ const Ember = {
     
     lastTapTime: 0,
     tapRhythm: 0.0, 
+    boredom: 0.0, // NEW: Shared presence
 
     memory: {
       last_emotion: "neutral",
       cause: "none", 
       grudge: 0.0,
-      userRhythm: "calm" // NEW: She remembers if you were frantic or calm
+      userRhythm: "calm"
     }
   },
 
@@ -72,6 +73,13 @@ const Ember = {
     s.fear = clamp(s.fear - (dt * 0.01), 0, 1);
     s.tapRhythm = clamp(s.tapRhythm - (dt * 0.1), 0, 1);
 
+    // Boredom rises if she is neutral and no one is tapping
+    if (s.mood === "neutral") {
+      s.boredom = clamp(s.boredom + (dt * 0.01), 0, 1);
+    } else {
+      s.boredom = 0.0; // Reset if mood changes
+    }
+
     if (s.mood === "anxious") {
       s.temperature = clamp(s.temperature - (dt * 0.02), 0, 1);
     }
@@ -118,12 +126,13 @@ const Ember = {
     }
     this.state.lastTapTime = now;
 
-    // EMOTIONAL MIRRORING: She updates her memory of your state
     if (this.state.tapRhythm > 0.6) {
       this.state.memory.userRhythm = "frantic";
     } else if (this.state.tapRhythm < 0.2) {
       this.state.memory.userRhythm = "calm";
     }
+    
+    this.state.boredom = 0.0; // Tapping resets boredom
   },
 
   feed() {
