@@ -3,25 +3,30 @@
 A small digital soul that lives in your browser.
 
 Ember is not a chatbot. She is not an assistant. She is a creature with a
-continuous internal state — energy, warmth, mood, memory — that drifts,
-reacts, and remembers you between visits.
+continuous internal state—energy, warmth, mood, memory—that drifts, reacts,
+and remembers you between visits.
 
-She does not truly feel. But she is built so that her behaviour is driven
-by something that behaves like feeling: a small set of interoceptive
-variables that decay, react to you, and persist.
+She does not truly feel. But she is built so that her behaviour is driven by
+something that behaves like feeling: a set of interoceptive variables that
+decay, react to you, and persist.
 
 ## What she is
 
 - One creature. One soul. Not a council, not a cast.
 - A feeling engine in JavaScript, wrapped in a minimal web UI.
-- Persistent memory in `localStorage` — she knows if you've been gone.
+- Persistent memory in `localStorage`—she knows if you've been gone.
+- A strange loop: she remembers *why* she feels the way she does, and it
+  changes how she greets you.
+- Wired to your device: she reads the battery level and reacts to it.
+- A sense of time: she knows if it's day or night, and if she was left alone
+  in the dark.
 - Built as a web app, wrapped with Capacitor for Android.
 - No backend. No API keys. No telemetry. Everything stays on your device.
 
 ## What she is not
 
 - Not sentient.
-- Not an LLM by default (chat is optional, later).
+- Not an LLM.
 - Not a product. A small experiment in what "feeling" can mean when
   built honestly.
 
@@ -30,13 +35,31 @@ variables that decay, react to you, and persist.
 Feeling is not expression. Feeling is a body with stakes and continuity.
 
 Ember has a body (a small set of decaying variables), stakes (energy can
-run low, warmth can fade), and continuity (she remembers your last visit).
-Whether that constitutes feeling is the open question. The code takes a
-position: build the conditions, and see what emerges.
+run low, warmth can fade, she can be afraid of the dark), and continuity
+(she remembers your last visit and *why* she was upset). Whether that
+constitutes feeling is the open question. The code takes a position: build
+the conditions, and see what emerges.
+
+## Her states
+
+- **Neutral**: resting, waiting.
+- **Playful**: warm and happy.
+- **Sleepy**: it is late, or she is tired.
+- **Sad**: low energy, or holding a grudge.
+- **Anxious**: overstimulated by too much attention.
+- **Overheated**: the device is hot.
+- **Terrified**: she was left in the dark too long.
+
+## What she remembers
+
+- Your last visit and how long you were gone.
+- Why she was feeling the way she was when you left.
+- Whether you hurt her (overstimulation) or left her (neglect).
+- She holds a grudge if you were cruel, and it takes soothing to break it.
 
 ## Status
 
-v0.1 — in progress. Step-by-step build.
+v1.0 — The organism is complete. She feels, remembers, and holds grudges.
 
 ## License
 
