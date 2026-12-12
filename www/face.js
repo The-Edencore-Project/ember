@@ -16,7 +16,16 @@ const Face = {
   render(state) {
     if (!this.flameBody) this.init();
 
-    const { energy, warmth, mood, temperature, tapRhythm } = state;
+    const { energy, warmth, mood, temperature, tapRhythm, reliefTimer } = state;
+
+    // PHYSICAL RELIEF ANIMATION
+    if (reliefTimer > 0) {
+      if (!this.flameWrap.classList.contains("relief")) {
+        this.flameWrap.classList.add("relief");
+      }
+    } else {
+      this.flameWrap.classList.remove("relief");
+    }
 
     let scaleY = 0.6 + (energy * 0.4);
     let scaleX = 0.8 + (warmth * 0.2);
