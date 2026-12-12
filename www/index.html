@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0208">
+  <title>Ember</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="face" aria-label="Ember's face">🌱</div>
+
+    <div id="hud">
+      <div class="meter"><span>energy</span><div class="bar"><i id="m-energy"></i></div></div>
+      <div class="meter"><span>warmth</span><div class="bar"><i id="m-warmth"></i></div></div>
+      <div class="meter"><span>mood</span><div class="bar"><i id="m-mood"></i></div></div>
+    </div>
+
+    <div id="voice"></div>
+
+    <div id="actions">
+      <button id="btn-feed">feed</button>
+      <button id="btn-warm">warm</button>
+      <button id="btn-rest">rest</button>
+    </div>
+  </div>
+
+  <script src="capacitor.js"></script>
+  <script src="feelings.js"></script>
+  <script src="face.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
