@@ -22,8 +22,8 @@ jobs:
 
       - uses: android-actions/setup-android@v4
 
-      - name: Install Capacitor
-        run: npm install @capacitor/cli @capacitor/core @capacitor/android
+      - name: Install Capacitor and Hardware Plugins
+        run: npm install @capacitor/cli @capacitor/core @capacitor/android @capacitor/device
 
       - name: Add Android platform
         run: |
