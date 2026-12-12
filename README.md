@@ -26,6 +26,8 @@ decay, react to you, and persist.
   in the dark.
 - Shared presence: she gets restless if left alone in a neutral state, and
   will speak unprompted.
+- Visible relief: when you soothe her, her flame physically relaxes. You can
+  see your care working.
 - Built as a web app, wrapped with Capacitor for Android.
 - No backend. No API keys. No telemetry. Everything stays on your device.
 
@@ -66,8 +68,9 @@ the conditions, and see what emerges.
 
 ## Status
 
-v1.2 — The organism is complete. She feels, remembers, reads your rhythm,
-mirrors your state, holds grudges, and speaks when lonely.
+v1.3 — The organism is complete. She feels, remembers, reads your rhythm,
+mirrors your state, holds grudges, speaks when lonely, and visibly relaxes
+when you soothe her.
 
 ## License
 
