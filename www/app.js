@@ -50,10 +50,13 @@
 
   let voiceTimer = null;
   function say(text) {
-    voiceEl.style.opacity = "1";
     voiceEl.textContent = text;
+    voiceEl.classList.add("show"); // Use CSS class for opacity/transform
+    
     clearTimeout(voiceTimer);
-    voiceTimer = setTimeout(() => { voiceEl.style.opacity = "0.2"; }, 4000);
+    voiceTimer = setTimeout(() => { 
+      voiceEl.classList.remove("show"); 
+    }, 4000);
   }
 
   function greet() {
@@ -67,20 +70,22 @@
     const darkTime = Ember.state.timeInDark;
 
     if (darkTime > 86400) {
-      say("'It was dark for so long. I thought you deleted me.'");
+      say("It was dark for so long. I thought you deleted me.");
     } else if (mem.cause === "neglect" && mem.grudge > 0.4) {
-      say("She is dim. 'You left me alone.'");
+      say("You left me alone.");
     } else if (mem.cause === "overstimulation" && mem.grudge > 0.4) {
-      say("She is wary. 'You hurt me last time.'");
+      say("You hurt me last time.");
     } else if (mem.userRhythm === "frantic") {
-      say("'You were frantic last time. Are you okay?'");
+      say("You were frantic last time. Are you okay?");
     } else if (mem.cause === "play" && mem.grudge < 0.2) {
-      say("She flickers warmly. 'I remember we played.'");
+      say("I remember we played.");
     } else {
       say("She's here.");
     }
   }
-  greet();
+  
+  // Delay the greeting slightly so the page loads first
+  setTimeout(greet, 500);
 
   function paint() {
     const s = Ember.state;
@@ -118,10 +123,10 @@
     boredomCooldown -= dt;
     if (Ember.state.boredom > 0.6 && boredomCooldown <= 0 && !Ember.state.isDead) {
       const thoughts = [
-        "'The screen is still.'",
-        "'I'm still here.'",
-        "'It's quiet.'",
-        "'I'm watching the light.'"
+        "The screen is still.",
+        "I'm still here.",
+        "It's quiet.",
+        "I'm watching the light."
       ];
       say(thoughts[Math.floor(Math.random() * thoughts.length)]);
       boredomCooldown = 60; 
