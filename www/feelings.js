@@ -23,7 +23,6 @@ const Ember = {
     starvationTime: 0,
     glitchTimer: 0,
 
-    // Blinking
     blinkTimer: 3.0,
     isBlinking: false,
 
@@ -107,18 +106,17 @@ const Ember = {
       s.glitchTimer = 2.0; 
     }
 
-    // BLINKING LOGIC
     if (s.isBlinking) {
       s.blinkTimer -= dt;
       if (s.blinkTimer <= 0) {
         s.isBlinking = false;
-        s.blinkTimer = 2.0 + Math.random() * 4.0; // Wait 2-6 seconds
+        s.blinkTimer = 2.0 + Math.random() * 4.0; 
       }
     } else {
       s.blinkTimer -= dt;
       if (s.blinkTimer <= 0) {
         s.isBlinking = true;
-        s.blinkTimer = 0.15; // Blink duration
+        s.blinkTimer = 0.15; 
       }
     }
 
