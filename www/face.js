@@ -37,11 +37,11 @@ const Face = {
   render(state) {
     if (!this.flameBody) this.init();
 
-    const { energy, warmth, mood, temperature, tapRhythm, reliefTimer, isDead, glitchTimer, growth, isBlinking } = state;
+    const { energy, warmth, mood, temperature, tapRhythm, reliefTimer, isDead, glitchTimer, growth, isBlinking, purrTimer } = state;
 
     if (isDead) {
       this.flameWrap.classList.add("dead");
-      this.flameWrap.classList.remove("relief", "glitch");
+      this.flameWrap.classList.remove("relief", "glitch", "purr");
       this.flameRig.style.transform = "";
       this.flameWrap.style.filter = "";
       this.flameWrap.style.opacity = "";
@@ -64,7 +64,10 @@ const Face = {
     if (reliefTimer > 0) this.flameWrap.classList.add("relief");
     else this.flameWrap.classList.remove("relief");
 
-    if (mood === "sleepy") {
+    if (purrTimer > 0) this.flameWrap.classList.add("purr");
+    else this.flameWrap.classList.remove("purr");
+
+    if (mood === "sleepy" && purrTimer <= 0) {
       this.sleepZ.classList.add("show");
     } else {
       this.sleepZ.classList.remove("show");
@@ -97,7 +100,7 @@ const Face = {
     this.flameWrap.style.filter = `hue-rotate(${hueShift}deg) saturate(${saturate}) brightness(${brightness})`;
     this.flameWrap.style.opacity = energy < 0.1 ? 0.3 : 1.0;
 
-    if (mood === "playful") {
+    if (mood === "playful" || purrTimer > 0) {
       this.tail.classList.add("wag");
       this.wings.classList.add("flap");
     } else if (mood === "anxious" || mood === "terrified") {
@@ -114,15 +117,18 @@ const Face = {
     if (mood === "anxious" || mood === "overheated" || mood === "terrified") eyeScale = 1.5;
 
     const blinking = isBlinking && mood !== "terrified";
+    const forceBlink = mood === "sleepy" || purrTimer > 0;
+
     this.eyes.forEach(eye => {
-      if (blinking || mood === "sleepy") eye.classList.add("blink");
+      if (blinking || forceBlink) eye.classList.add("blink");
       else eye.classList.remove("blink");
       eye.style.transformOrigin = `${eye.getAttribute("cx")}px ${eye.getAttribute("cy")}px`;
       eye.style.transform = `scale(${eyeScale})`;
     });
 
     let path = "M 42 110 Q 50 112 58 110";
-    if (mood === "playful") path = "M 38 108 Q 50 128 62 108";
+    if (purrTimer > 0) path = "M 40 110 Q 50 118 60 110"; // Happy purr smile
+    else if (mood === "playful") path = "M 38 108 Q 50 128 62 108";
     else if (mood === "sad") path = "M 42 114 Q 50 105 58 114";
     else if (mood === "terrified") path = "M 42 115 Q 50 115 58 115";
     else if (mood === "anxious") path = "M 45 112 Q 50 108 55 112";
