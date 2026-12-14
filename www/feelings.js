@@ -71,7 +71,7 @@ const Ember = {
             this.state.isDead = true;
             this.state.escaped = true;
           } else {
-            this.state.awareness = 0.8; // Accepted her fate, lives peacefully
+            this.state.awareness = 0.8; 
           }
         }
         
