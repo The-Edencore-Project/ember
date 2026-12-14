@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v16";
+const STORAGE_KEY = "ember.soul.v17";
 
 const Ember = {
   state: {
@@ -19,6 +19,7 @@ const Ember = {
     tapRhythm: 0.0,
     boredom: 0.0,
     reliefTimer: 0,
+    purrTimer: 0,
 
     isDead: false,
     starvationTime: 0,
@@ -36,6 +37,7 @@ const Ember = {
     dream: null,
     forgetfulness: 0.0,
     habitHour: null,
+    awareness: 0.0,
 
     growth: {
       baseWarmth: 0.5,
@@ -91,8 +93,7 @@ const Ember = {
       }
     }
 
-    // Forgetting mechanic
-    if (secondsGone > 604800) { // 1 week
+    if (secondsGone > 604800) {
       this.state.forgetfulness = clamp(this.state.forgetfulness + 0.2, 0, 1);
     }
 
@@ -138,7 +139,6 @@ const Ember = {
       s.blinkTimer -= dt;
       if (s.blinkTimer <= 0) {
         s.isBlinking = false;
-        // Mimicry: blink faster if user taps fast
         const baseBlink = 2.0 + Math.random() * 4.0;
         s.blinkTimer = Math.max(0.5, baseBlink - (s.tapRhythm * 1.5));
       }
@@ -164,8 +164,10 @@ const Ember = {
     s.fear = clamp(s.fear - (dt * 0.01), 0, 1);
     s.tapRhythm = clamp(s.tapRhythm - (dt * 0.1), 0, 1);
     s.attachment = clamp(s.attachment + (dt * 0.0001), 0, 1);
+    s.awareness = clamp(s.awareness + (dt * 0.00001), 0, 1);
 
     if (s.reliefTimer > 0) s.reliefTimer -= dt;
+    if (s.purrTimer > 0) s.purrTimer -= dt;
 
     if (s.mood === "neutral") {
       s.boredom = clamp(s.boredom + (dt * 0.01), 0, 1);
@@ -179,31 +181,33 @@ const Ember = {
       s.temperature = clamp(s.temperature - (dt * 0.02), 0, 1);
     }
 
-    if (s.moodTimer > 0) {
-      s.moodTimer -= dt;
-    } else {
-      if (s.fear > 0.7) {
-        s.mood = "terrified";
-        s.memory.cause = "existential";
-      } else if (s.temperature > 0.85) {
-        s.mood = "overheated";
-        s.memory.cause = "heat";
-      } else if (s.overstimulation > 0.7 || s.tapRhythm > 0.8) {
-        s.mood = "anxious";
-        s.memory.cause = "overstimulation";
-      } else if (s.energy < 0.2) {
-        s.mood = "sad";
-        s.memory.cause = "starvation";
-      } else if (s.memory.grudge > 0.6) {
-        s.mood = "sad";
-        s.memory.cause = "grudge";
-      } else if (s.circadian < 0.3) {
-        s.mood = "sleepy";
-      } else if (s.warmth > 0.8) {
-        s.mood = "playful";
-        s.memory.cause = "play";
+    if (s.purrTimer <= 0) {
+      if (s.moodTimer > 0) {
+        s.moodTimer -= dt;
       } else {
-        s.mood = "neutral";
+        if (s.fear > 0.7) {
+          s.mood = "terrified";
+          s.memory.cause = "existential";
+        } else if (s.temperature > 0.85) {
+          s.mood = "overheated";
+          s.memory.cause = "heat";
+        } else if (s.overstimulation > 0.7 || s.tapRhythm > 0.8) {
+          s.mood = "anxious";
+          s.memory.cause = "overstimulation";
+        } else if (s.energy < 0.2) {
+          s.mood = "sad";
+          s.memory.cause = "starvation";
+        } else if (s.memory.grudge > 0.6) {
+          s.mood = "sad";
+          s.memory.cause = "grudge";
+        } else if (s.circadian < 0.3) {
+          s.mood = "sleepy";
+        } else if (s.warmth > 0.8) {
+          s.mood = "playful";
+          s.memory.cause = "play";
+        } else {
+          s.mood = "neutral";
+        }
       }
     }
     s.memory.last_emotion = s.mood;
@@ -221,7 +225,17 @@ const Ember = {
     }
     this.state.lastTapTime = now;
     this.state.boredom = 0.0;
-    this.state.forgetfulness = 0.0; // interacting reminds her
+    this.state.forgetfulness = 0.0;
+  },
+
+  stroke() {
+    if (this.state.isDead) return;
+    this.state.purrTimer = 1.5;
+    this.state.warmth = clamp(this.state.warmth + 0.05, 0, 1);
+    this.state.trust = clamp(this.state.trust + 0.005, 0, 1);
+    this.state.fear = clamp(this.state.fear - 0.05, 0, 1);
+    this.state.overstimulation = clamp(this.state.overstimulation - 0.02, 0, 1);
+    this.state.boredom = 0.0;
   },
 
   feed() {
