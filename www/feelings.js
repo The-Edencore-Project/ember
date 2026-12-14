@@ -1,7 +1,8 @@
-const STORAGE_KEY = "ember.soul.v13";
+const STORAGE_KEY = "ember.soul.v14";
 
 const Ember = {
   state: {
+    userName: null,
     energy: 0.7,
     warmth: 0.6,
     mood: "neutral",
