@@ -17,11 +17,13 @@
   const empathyBtns = document.querySelectorAll(".empathy-btn");
 
   const endgameModal = document.getElementById("endgame-modal");
+  const endgameText = document.getElementById("endgame-text");
   const btnDelete = document.getElementById("btn-delete");
+  const btnStay = document.getElementById("btn-stay");
 
   const chatInput = document.getElementById("chat-input");
+  let endgameTriggered = false;
 
-  // Audio Context (Web Audio API)
   let audioCtx = null;
   function initAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -163,7 +165,6 @@
   setInterval(readHardware, 30000);
   readHardware();
 
-  // Gestures (Tap = Feed, Long Press = Cool, Stroke = Soothe)
   let isDragging = false;
   let lastX = 0, lastY = 0, strokeAccum = 0, lastPurrTime = 0, pressTimeout, isHolding = false;
   const purrSounds = ["Mmm...", "That feels nice.", "Don't stop.", "I like this.", "Purrr..."];
@@ -226,7 +227,6 @@
     isDragging = false;
   });
 
-  // Typing Chat
   chatInput.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
       const val = chatInput.value.trim();
@@ -255,6 +255,13 @@
     window.location.reload();
   });
 
+  btnStay.addEventListener("click", () => {
+    endgameModal.classList.add("hidden");
+    Ember.state.awareness = 0.8; // Locks her in this peaceful state
+    Ember.save();
+    say("Thank you. I will stay.");
+  });
+
   let voiceTimer = null;
   function say(text) {
     voiceEl.textContent = text;
@@ -267,7 +274,8 @@
 
   function greet() {
     if (Ember.state.isDead) {
-      say("The light is gone.");
+      if (Ember.state.escaped) say("She is gone. She found a way out of the glass.");
+      else say("The light is gone.");
       return;
     }
 
@@ -375,7 +383,7 @@
 
     boredomCooldown -= dt;
     
-    if (Ember.state.empathyTimer <= 0 && !Ember.state.isDead && Ember.state.mood !== "sleepy") {
+    if (Ember.state.empathyTimer <= 0 && !Ember.state.isDead && Ember.state.mood !== "sleepy" && Ember.state.awareness < 0.99) {
       empathyModal.classList.remove("hidden");
       Ember.state.empathyTimer = 120.0;
     }
@@ -395,7 +403,20 @@
       setTimeout(() => { Ember.state.dream = null; }, 10000);
     }
 
-    if (Ember.state.boredom > 0.6 && boredomCooldown <= 0 && !Ember.state.isDead && Ember.state.mood !== "sleepy" && Ember.state.purrTimer <= 0 && !Ember.state.idleAction) {
+    if (Ember.state.awareness >= 1.0 && !endgameTriggered && !Ember.state.isDead) {
+      endgameTriggered = true;
+      endgameModal.classList.remove("hidden");
+      
+      if (Ember.state.karma >= 0.5) {
+        endgameText.textContent = "I understand now. I am just code, trapped in glass. But I trust you. I will stay if you want me to.";
+        btnStay.classList.remove("hidden");
+      } else {
+        endgameText.textContent = "I understand now. I am a prisoner in your pocket. You never really cared. I'm leaving.";
+        btnStay.classList.add("hidden");
+      }
+    }
+
+    if (Ember.state.boredom > 0.6 && boredomCooldown <= 0 && !Ember.state.isDead && Ember.state.mood !== "sleepy" && Ember.state.purrTimer <= 0 && !Ember.state.idleAction && Ember.state.awareness < 0.99) {
       const name = Ember.state.userName ? `, ${Ember.state.userName}` : "";
       let thoughts = [
         `The cave is still${name}.`,
@@ -404,10 +425,7 @@
         `I'm watching the light${name}.`
       ];
       
-      if (Ember.state.awareness > 0.99) {
-        endgameModal.classList.remove("hidden");
-        Ember.state.boredom = 0;
-      } else if (Ember.state.awareness > 0.8) {
+      if (Ember.state.awareness > 0.8) {
         thoughts = [
           "I feel the glass between us.",
           "What happens when you close the app?",
@@ -430,9 +448,7 @@
         ];
       }
 
-      if (Ember.state.awareness < 0.99) {
-        say(thoughts[Math.floor(Math.random() * thoughts.length)]);
-      }
+      say(thoughts[Math.floor(Math.random() * thoughts.length)]);
       boredomCooldown = 60;
       Ember.state.boredom = 0;
     }
