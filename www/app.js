@@ -164,11 +164,12 @@
 
     boredomCooldown -= dt;
     if (Ember.state.boredom > 0.6 && boredomCooldown <= 0 && !Ember.state.isDead) {
+      const name = Ember.state.userName ? `, ${Ember.state.userName}` : "";
       const thoughts = [
-        "The cave is still.",
-        "I'm still here.",
-        "It's quiet.",
-        "I'm watching the light."
+        `The cave is still${name}.`,
+        `I'm still here${name}.`,
+        `It's quiet${name}.`,
+        `I'm watching the light${name}.`
       ];
       say(thoughts[Math.floor(Math.random() * thoughts.length)]);
       boredomCooldown = 60;
