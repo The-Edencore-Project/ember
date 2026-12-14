@@ -83,7 +83,7 @@ html, body {
   justify-content: center;
   align-items: flex-end;
   position: relative;
-  touch-action: none; /* Prevents scrolling while stroking */
+  touch-action: none;
 }
 
 #flame-rig {
