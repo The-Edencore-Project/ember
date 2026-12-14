@@ -85,6 +85,15 @@
     const darkTime = Ember.state.timeInDark;
     const name = Ember.state.userName ? `, ${Ember.state.userName}` : "";
 
+    if (Ember.state.forgetfulness > 0.7) {
+      Ember.state.userName = null;
+      Ember.state.forgetfulness = 0;
+      Ember.save();
+      nameModal.classList.remove("hidden");
+      say("I... I forgot your name.");
+      return;
+    }
+
     if (!Ember.state.userName) {
       nameModal.classList.remove("hidden");
       say("Hello. Who are you?");
@@ -101,6 +110,8 @@
       say(`Where do you go when you leave${name}?`);
     } else if (Ember.state.attachment > 0.5) {
       say(`I missed you${name}.`);
+    } else if (Ember.state.habitHour !== null && Math.abs(new Date().getHours() - Ember.state.habitHour) <= 1) {
+      say(`You usually visit me around this time${name}.`);
     } else if (mem.userRhythm === "frantic") {
       say(`You were frantic last time${name}. Are you okay?`);
     } else {
@@ -166,9 +177,17 @@
 
     boredomCooldown -= dt;
     
-    // Dreaming logic
+    // Dreaming / Nightmares
     if (Ember.state.mood === "sleepy" && !Ember.state.dream && Math.random() < 0.005) {
-      const dreams = ["I dreamt of a warm sun.", "I dreamt of falling.", "I dreamt of a bigger cave.", "I dreamt you were here."];
+      let dreams = [];
+      if (Ember.state.fear > 0.5) {
+        dreams = ["I dreamt of falling.", "I dreamt of the dark.", "I dreamt you never came back."];
+        Ember.state.fear = 0;
+        Ember.state.mood = "anxious";
+        Ember.state.moodTimer = 10;
+      } else {
+        dreams = ["I dreamt of a warm sun.", "I dreamt of a bigger cave.", "I dreamt you were here."];
+      }
       Ember.state.dream = dreams[Math.floor(Math.random() * dreams.length)];
       say(Ember.state.dream);
       setTimeout(() => { Ember.state.dream = null; }, 10000);
