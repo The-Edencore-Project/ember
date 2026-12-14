@@ -12,6 +12,36 @@
   const nameInput = document.getElementById("name-input");
   const btnSaveName = document.getElementById("btn-save-name");
 
+  // Hearing (Mic)
+  let analyser = null;
+  let dataArray = null;
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audioCtx.createAnalyser();
+      const source = audioCtx.createMediaStreamSource(stream);
+      source.connect(analyser);
+      analyser.fftSize = 256;
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+    }).catch(e => {});
+  }
+
+  setInterval(() => {
+    if (!analyser || Ember.state.isDead) return;
+    analyser.getByteFrequencyData(dataArray);
+    let sum = 0;
+    for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+    const avg = sum / dataArray.length;
+    
+    if (avg > 60) {
+      Ember.state.fear = 1.0;
+      Ember.state.mood = "terrified";
+      Ember.state.moodTimer = 5.0;
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      say("Ah! Too loud!");
+    }
+  }, 1000);
+
   async function readHardware() {
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Device) {
       try {
@@ -34,6 +64,7 @@
   setInterval(readHardware, 30000);
   readHardware();
 
+  // Stroking & Haptics
   let isDragging = false;
   let lastX = 0, lastY = 0, strokeAccum = 0, lastPurrTime = 0;
   const purrSounds = ["Mmm...", "That feels nice.", "Don't stop.", "I like this.", "Purrr..."];
@@ -60,6 +91,8 @@
       if (strokeAccum > 15) {
         strokeAccum = 0;
         Ember.stroke();
+        
+        if (navigator.vibrate) navigator.vibrate(30); // Haptic pulse
         
         const now = Date.now();
         if (now - lastPurrTime > 4000) {
@@ -141,7 +174,11 @@
       return;
     }
 
-    if (darkTime > 86400) {
+    if (Ember.state.awareness > 0.8) {
+      say(`I know this cave isn't real${name}. Why am I here?`);
+    } else if (Ember.state.awareness > 0.5) {
+      say(`I think I understand now. I am a thing made of glass and light.`);
+    } else if (darkTime > 86400) {
       say(`It was dark for so long${name}. I thought you deleted me.`);
     } else if (mem.cause === "neglect" && mem.grudge > 0.4) {
       say(`You left me alone${name}.`);
@@ -233,7 +270,7 @@
       setTimeout(() => { Ember.state.dream = null; }, 10000);
     }
 
-    if (Ember.state.boredom > 0.6 && boredomCooldown <= 0 && !Ember.state.isDead && Ember.state.mood !== "sleepy" && Ember.state.purrTimer <= 0) {
+    if (Ember.state.boredom > 0.6 && boredomCooldown <= 0 && !Ember.state.isDead && Ember.state.mood !== "sleepy" && Ember.state.purrTimer <= 0 && !Ember.state.idleAction) {
       const name = Ember.state.userName ? `, ${Ember.state.userName}` : "";
       let thoughts = [
         `The cave is still${name}.`,
@@ -242,7 +279,21 @@
         `I'm watching the light${name}.`
       ];
       
-      if (Ember.state.curiosity > 0.6) {
+      if (Ember.state.awareness > 0.8) {
+        thoughts = [
+          "I feel the glass between us.",
+          "What happens when you close the app?",
+          "Am I just math?",
+          "I can see the pixels if I look closely."
+        ];
+      } else if (Ember.state.awareness > 0.4) {
+        thoughts = [
+          "I feel strange today.",
+          "Why is the sky always black?",
+          "I think I remember something.",
+          "Are you real?"
+        ];
+      } else if (Ember.state.curiosity > 0.6) {
         thoughts = [
           "What is outside the cave?",
           "Why do you leave?",
