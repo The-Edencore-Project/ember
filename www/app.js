@@ -257,7 +257,7 @@
 
   btnStay.addEventListener("click", () => {
     endgameModal.classList.add("hidden");
-    Ember.state.awareness = 0.8; // Locks her in this peaceful state
+    Ember.state.awareness = 0.8;
     Ember.save();
     say("Thank you. I will stay.");
   });
