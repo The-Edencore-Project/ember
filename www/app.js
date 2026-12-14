@@ -11,21 +11,30 @@
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Device) {
       try {
         const info = await window.Capacitor.Plugins.Device.getBatteryInfo();
-        if (info.batteryLevel !== undefined) Ember.state.energy = info.batteryLevel; 
-        if (info.isCharging) Ember.state.temperature = clamp(Ember.state.temperature + 0.1, 0, 1);
+        if (info.batteryLevel !== undefined) {
+          Ember.state.batteryLevel = info.batteryLevel;
+          Ember.state.isCharging = !!info.isCharging;
+
+          if (info.isCharging) {
+            Ember.state.energy = clamp(Ember.state.energy + 0.02, 0, 1);
+            Ember.state.temperature = clamp(Ember.state.temperature + 0.1, 0, 1);
+          } else if (info.batteryLevel < 0.15) {
+            Ember.state.temperature = clamp(Ember.state.temperature - 0.05, 0, 1);
+          }
+        }
       } catch (e) { }
     }
   }
 
   setInterval(readHardware, 30000);
-  readHardware(); 
+  readHardware();
 
   document.getElementById("btn-feed").addEventListener("click", () => {
     if (Ember.state.isDead) return;
     if (Ember.state.energy >= 1.0) say("She is already full from the charger.");
     else { Ember.feed(); say("Ember flares up."); }
   });
-  
+
   document.getElementById("btn-warm").addEventListener("click", () => {
     if (Ember.state.isDead) return;
     Ember.warm();
@@ -51,11 +60,11 @@
   let voiceTimer = null;
   function say(text) {
     voiceEl.textContent = text;
-    voiceEl.classList.add("show"); // Use CSS class for opacity/transform
-    
+    voiceEl.classList.add("show");
+
     clearTimeout(voiceTimer);
-    voiceTimer = setTimeout(() => { 
-      voiceEl.classList.remove("show"); 
+    voiceTimer = setTimeout(() => {
+      voiceEl.classList.remove("show");
     }, 4000);
   }
 
@@ -83,13 +92,12 @@
       say("She's here.");
     }
   }
-  
-  // Delay the greeting slightly so the page loads first
+
   setTimeout(greet, 500);
 
   function paint() {
     const s = Ember.state;
-    
+
     if (s.isDead) {
       mEnergy.style.width = "0%";
       mWarmth.style.width = "0%";
@@ -97,7 +105,7 @@
     } else {
       mEnergy.style.width = (s.energy * 100) + "%";
       mWarmth.style.width = (s.warmth * 100) + "%";
-      
+
       let moodVal = 50;
       if (s.mood === "sad" || s.mood === "sleepy") moodVal = 20;
       if (s.mood === "anxious" || s.mood === "overheated") moodVal = 10;
@@ -112,13 +120,20 @@
   let last = performance.now();
   let saveCounter = 0;
   let boredomCooldown = 0;
+  let paintAccum = 0;
+  const PAINT_INTERVAL = 1 / 30;
 
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
 
     Ember.tick(dt);
-    paint();
+
+    paintAccum += dt;
+    if (paintAccum >= PAINT_INTERVAL) {
+      paint();
+      paintAccum = 0;
+    }
 
     boredomCooldown -= dt;
     if (Ember.state.boredom > 0.6 && boredomCooldown <= 0 && !Ember.state.isDead) {
@@ -129,8 +144,8 @@
         "I'm watching the light."
       ];
       say(thoughts[Math.floor(Math.random() * thoughts.length)]);
-      boredomCooldown = 60; 
-      Ember.state.boredom = 0; 
+      boredomCooldown = 60;
+      Ember.state.boredom = 0;
     }
 
     saveCounter += dt;
