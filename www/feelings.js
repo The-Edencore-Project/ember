@@ -208,6 +208,8 @@ const Ember = {
     this.registerTap();
     this.state.energy = clamp(this.state.energy + 0.25, 0, 1);
     this.state.overstimulation = clamp(this.state.overstimulation + 0.1 + this.state.tapRhythm * 0.2, 0, 1);
+    this.state.mood = "neutral";
+    this.state.moodTimer = 5.0;
     this.save();
   },
 
@@ -218,6 +220,8 @@ const Ember = {
     this.state.overstimulation = clamp(this.state.overstimulation + 0.3 + this.state.tapRhythm * 0.3, 0, 1);
     this.state.fear = clamp(this.state.fear - 0.1, 0, 1);
     this.state.growth.baseWarmth = clamp(this.state.growth.baseWarmth + 0.001, 0.1, 1.0);
+    this.state.mood = "neutral";
+    this.state.moodTimer = 5.0;
     this.save();
   },
 
@@ -226,6 +230,8 @@ const Ember = {
     this.registerTap();
     this.state.temperature = clamp(this.state.temperature - 0.3, 0, 1);
     this.state.overstimulation = clamp(this.state.overstimulation - 0.1, 0, 1);
+    this.state.mood = "neutral";
+    this.state.moodTimer = 5.0;
     this.save();
   },
 
