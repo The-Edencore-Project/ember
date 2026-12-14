@@ -6,6 +6,7 @@
   const mWarmth = document.getElementById("m-warmth");
   const mMood   = document.getElementById("m-mood");
   const voiceEl = document.getElementById("voice");
+  const creature = document.getElementById("creature");
   
   const nameModal = document.getElementById("name-modal");
   const nameInput = document.getElementById("name-input");
@@ -32,6 +33,46 @@
 
   setInterval(readHardware, 30000);
   readHardware();
+
+  let isDragging = false;
+  let lastX = 0, lastY = 0, strokeAccum = 0, lastPurrTime = 0;
+  const purrSounds = ["Mmm...", "That feels nice.", "Don't stop.", "I like this.", "Purrr..."];
+
+  creature.addEventListener("pointerdown", (e) => {
+    if (Ember.state.isDead) return;
+    isDragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    strokeAccum = 0;
+  });
+
+  creature.addEventListener("pointermove", (e) => {
+    if (!isDragging || Ember.state.isDead) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    
+    if (dist > 0) {
+      lastX = e.clientX;
+      lastY = e.clientY;
+      strokeAccum += dist;
+
+      if (strokeAccum > 15) {
+        strokeAccum = 0;
+        Ember.stroke();
+        
+        const now = Date.now();
+        if (now - lastPurrTime > 4000) {
+          lastPurrTime = now;
+          const sound = purrSounds[Math.floor(Math.random() * purrSounds.length)];
+          say(sound);
+        }
+      }
+    }
+  });
+
+  creature.addEventListener("pointerup", () => { isDragging = false; });
+  creature.addEventListener("pointerleave", () => { isDragging = false; });
 
   document.getElementById("btn-feed").addEventListener("click", () => {
     if (Ember.state.isDead) return;
@@ -150,7 +191,7 @@
       if (s.mood === "sad" || s.mood === "sleepy") moodVal = 20;
       if (s.mood === "anxious" || s.mood === "overheated") moodVal = 10;
       if (s.mood === "terrified") moodVal = 5;
-      if (s.mood === "playful") moodVal = 90;
+      if (s.mood === "playful" || s.purrTimer > 0) moodVal = 90;
       mMood.style.width = moodVal + "%";
     }
 
@@ -177,7 +218,6 @@
 
     boredomCooldown -= dt;
     
-    // Dreaming / Nightmares
     if (Ember.state.mood === "sleepy" && !Ember.state.dream && Math.random() < 0.005) {
       let dreams = [];
       if (Ember.state.fear > 0.5) {
@@ -193,7 +233,7 @@
       setTimeout(() => { Ember.state.dream = null; }, 10000);
     }
 
-    if (Ember.state.boredom > 0.6 && boredomCooldown <= 0 && !Ember.state.isDead && Ember.state.mood !== "sleepy") {
+    if (Ember.state.boredom > 0.6 && boredomCooldown <= 0 && !Ember.state.isDead && Ember.state.mood !== "sleepy" && Ember.state.purrTimer <= 0) {
       const name = Ember.state.userName ? `, ${Ember.state.userName}` : "";
       let thoughts = [
         `The cave is still${name}.`,
