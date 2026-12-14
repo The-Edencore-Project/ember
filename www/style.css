@@ -29,7 +29,7 @@ html, body {
   z-index: 1;
 }
 
-#name-modal, #empathy-modal {
+#name-modal, #empathy-modal, #endgame-modal {
   position: absolute;
   inset: 0;
   background: rgba(5, 1, 3, 0.9);
@@ -39,7 +39,7 @@ html, body {
   z-index: 100;
   transition: opacity 0.4s ease;
 }
-#name-modal.hidden, #empathy-modal.hidden {
+#name-modal.hidden, #empathy-modal.hidden, #endgame-modal.hidden {
   opacity: 0;
   pointer-events: none;
 }
@@ -52,8 +52,9 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 15px;
+  max-width: 80vw;
 }
-.modal-content p { font-size: 3vmin; }
+.modal-content p { font-size: 3vmin; line-height: 1.4; }
 .modal-content input {
   background: #0a0208;
   border: 1px solid #2a1838;
@@ -76,9 +77,15 @@ html, body {
   cursor: pointer;
 }
 
+#btn-delete {
+  border-color: #ff4444 !important;
+  color: #ff4444 !important;
+}
+
 .empathy-options {
   display: flex;
   gap: 10px;
+  justify-content: center;
 }
 .empathy-btn {
   border-color: #2a1838 !important;
@@ -92,7 +99,7 @@ html, body {
 #creature {
   margin-top: 8vh;
   width: 40vmin;
-  height: 60vmin;
+  height: 50vmin;
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -282,8 +289,8 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 1.2vh;
-  margin-bottom: 3vh;
-  margin-top: 15vh;
+  margin-bottom: 2vh;
+  margin-top: 10vh;
 }
 
 .meter {
@@ -316,26 +323,26 @@ html, body {
 #m-warmth { background: #ffb060; }
 #m-mood   { background: #c0a0ff; }
 
-#actions {
-  display: flex;
-  gap: 3vw;
+#chat-container {
+  width: 100%;
+  max-width: 520px;
   margin-bottom: 4vh;
 }
 
-#actions button {
-  background: transparent;
+#chat-input {
+  width: 100%;
+  background: rgba(30, 20, 40, 0.5);
   border: 1px solid #2a1838;
-  color: #7a6878;
+  color: #e0d0e0;
   font-family: inherit;
   font-size: 2.6vmin;
   padding: 1.4vh 3vw;
   border-radius: 999px;
-  letter-spacing: 0.08em;
-  transition: border-color 0.3s, color 0.3s, background 0.3s;
+  outline: none;
+  text-align: center;
+  transition: border-color 0.3s;
 }
 
-#actions button:active {
+#chat-input:focus {
   border-color: #80ffe0;
-  color: #80ffe0;
-  background: rgba(128, 255, 224, 0.06);
 }
