@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,7 +17,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - uses: actions/setup-java@v4
         with:
@@ -29,8 +31,16 @@ jobs:
             npm ci
           else
             npm install
-            echo "::warning::No package-lock.json committed — build is not reproducible."
           fi
+
+      - name: Commit lockfile
+        if: hashFiles('package-lock.json') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git diff --cached --quiet || git commit -m "chore: add package-lock.json"
+          git push
 
       - name: Add Android platform
         run: |
