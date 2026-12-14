@@ -7,6 +7,8 @@ const Face = {
   flameWrap: null,
   tail: null,
   wings: null,
+  fireBreath: null,
+  sleepZ: null,
 
   init() {
     this.flameBody = document.getElementById("flame-body");
@@ -17,6 +19,19 @@ const Face = {
     this.flameWrap = document.getElementById("flame");
     this.tail = document.getElementById("tail");
     this.wings = document.getElementById("wings");
+    this.fireBreath = document.getElementById("fire-breath");
+    this.sleepZ = document.getElementById("sleep-z");
+  },
+
+  breatheFire() {
+    if (!this.fireBreath) return;
+    this.fireBreath.classList.remove("hidden");
+    this.fireBreath.classList.remove("breathing");
+    void this.fireBreath.offsetWidth;
+    this.fireBreath.classList.add("breathing");
+    setTimeout(() => {
+      this.fireBreath.classList.add("hidden");
+    }, 600);
   },
 
   render(state) {
@@ -32,6 +47,7 @@ const Face = {
       this.flameWrap.style.opacity = "";
       this.tail.classList.remove("wag");
       this.wings.classList.remove("flap");
+      this.sleepZ.classList.remove("show");
       this.mouth.setAttribute("d", "M 45 115 Q 50 115 55 115");
       this.eyes.forEach(e => {
         e.classList.remove("blink");
@@ -47,6 +63,12 @@ const Face = {
 
     if (reliefTimer > 0) this.flameWrap.classList.add("relief");
     else this.flameWrap.classList.remove("relief");
+
+    if (mood === "sleepy") {
+      this.sleepZ.classList.add("show");
+    } else {
+      this.sleepZ.classList.remove("show");
+    }
 
     let scaleY = (0.6 + (energy * 0.4)) * growth.baseScale;
     let scaleX = (0.8 + (warmth * 0.2)) * growth.baseScale;
@@ -93,7 +115,7 @@ const Face = {
 
     const blinking = isBlinking && mood !== "terrified";
     this.eyes.forEach(eye => {
-      if (blinking) eye.classList.add("blink");
+      if (blinking || mood === "sleepy") eye.classList.add("blink");
       else eye.classList.remove("blink");
       eye.style.transformOrigin = `${eye.getAttribute("cx")}px ${eye.getAttribute("cy")}px`;
       eye.style.transform = `scale(${eyeScale})`;
