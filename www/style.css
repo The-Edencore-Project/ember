@@ -136,13 +136,12 @@ html, body {
   to { filter: brightness(1.3) drop-shadow(0 0 25px #ffcc00); }
 }
 
-/* SVG Part Animations */
-#left-arm { transform-origin: 30px 85px; transition: transform 0.3s ease; }
-#right-arm { transform-origin: 70px 85px; transition: transform 0.3s ease; }
-#left-leg { transform-origin: 40px 130px; transition: transform 0.3s ease; }
-#right-leg { transform-origin: 60px 130px; transition: transform 0.3s ease; }
+#left-arm { transform-origin: 20px 90px; transition: transform 0.3s ease; }
+#right-arm { transform-origin: 80px 90px; transition: transform 0.3s ease; }
+#left-leg { transform-origin: 40px 135px; transition: transform 0.3s ease; }
+#right-leg { transform-origin: 60px 135px; transition: transform 0.3s ease; }
 
-.tail { transform-origin: 30px 115px; transition: transform 0.3s ease; }
+.tail { transform-origin: 20px 115px; transition: transform 0.3s ease; }
 .wag { animation: tail-wag 0.5s ease-in-out infinite alternate; }
 @keyframes tail-wag {
   from { transform: rotate(-10deg); }
@@ -175,16 +174,12 @@ html, body {
   to { transform: translateY(-10px); }
 }
 
-/* Eyes & Brows */
-#eye-left-group { transform-origin: 35px 75px; transition: transform 0.1s ease; }
-#eye-right-group { transform-origin: 65px 75px; transition: transform 0.1s ease; }
-#eye-left-group .pupil { transform-origin: 35px 75px; transition: transform 0.1s ease; }
-#eye-right-group .pupil { transform-origin: 65px 75px; transition: transform 0.1s ease; }
+#eye-left-open { transform-origin: 35px 75px; transition: transform 0.1s ease; }
+#eye-right-open { transform-origin: 65px 75px; transition: transform 0.1s ease; }
 .highlight { transition: opacity 0.1s ease; }
-.lash { transition: opacity 0.1s ease; }
 
-#brow-left { transform-origin: 36px 61px; transition: all 0.3s ease; }
-#brow-right { transform-origin: 64px 61px; transition: all 0.3s ease; }
+#brow-left { transform-origin: 34px 61px; transition: all 0.3s ease; }
+#brow-right { transform-origin: 66px 61px; transition: all 0.3s ease; }
 
 #voice {
   position: absolute;
