@@ -1,30 +1,33 @@
-const STORAGE_KEY = "ember.soul.v12";
+const STORAGE_KEY = "ember.soul.v13";
 
 const Ember = {
   state: {
     energy: 0.7,
     warmth: 0.6,
-    mood: "neutral", 
+    mood: "neutral",
     moodTimer: 0,
     lastSeen: Date.now(),
     visits: 0,
-    temperature: 0.5,    
-    overstimulation: 0.0, 
+    temperature: 0.5,
+    overstimulation: 0.0,
     circadian: 1.0,
     fear: 0.0,
     timeInDark: 0,
-    
+
     lastTapTime: 0,
-    tapRhythm: 0.0, 
+    tapRhythm: 0.0,
     boredom: 0.0,
-    reliefTimer: 0, 
-    
+    reliefTimer: 0,
+
     isDead: false,
     starvationTime: 0,
     glitchTimer: 0,
 
     blinkTimer: 3.0,
     isBlinking: false,
+
+    batteryLevel: 1.0,
+    isCharging: false,
 
     growth: {
       baseWarmth: 0.5,
@@ -33,7 +36,7 @@ const Ember = {
 
     memory: {
       last_emotion: "neutral",
-      cause: "none", 
+      cause: "none",
       grudge: 0.0,
       userRhythm: "calm"
     }
@@ -61,22 +64,31 @@ const Ember = {
   applyOfflineDecay() {
     const secondsGone = (Date.now() - this.state.lastSeen) / 1000;
     this.state.timeInDark = secondsGone;
-    
+
     if (secondsGone > 1209600) {
       this.state.isDead = true;
       return;
     }
 
+    const energyBefore = this.state.energy;
     const decay = secondsGone * 0.0001;
-    this.state.energy = clamp(this.state.energy - decay, 0, 1);
-    
+    this.state.energy = clamp(energyBefore - decay, 0, 1);
+
+    if (this.state.energy <= 0.01) {
+      const zeroFor = Math.max(0, secondsGone - (energyBefore / 0.0001));
+      if (zeroFor > 86400) {
+        this.state.isDead = true;
+        return;
+      }
+    }
+
     if (secondsGone > 3600) {
-      this.state.warmth = 0.2; 
+      this.state.warmth = 0.2;
       this.state.memory.last_emotion = "abandoned";
       this.state.memory.cause = "neglect";
       this.state.memory.grudge = clamp(this.state.memory.grudge + 0.5, 0, 1);
       this.state.fear = clamp(this.state.fear + 0.4, 0, 1);
-      
+
       this.state.growth.baseWarmth = clamp(this.state.growth.baseWarmth - 0.1, 0.1, 1.0);
       this.state.growth.baseScale = clamp(this.state.growth.baseScale - 0.05, 0.5, 1.5);
     }
@@ -102,21 +114,22 @@ const Ember = {
 
     if (s.glitchTimer > 0) {
       s.glitchTimer -= dt;
-    } else if (Math.random() < 0.001) { 
-      s.glitchTimer = 2.0; 
+    } else {
+      const glitchChance = (s.mood === "anxious" || s.mood === "terrified") ? 0.001 : 0.0001;
+      if (Math.random() < glitchChance) s.glitchTimer = 2.0;
     }
 
     if (s.isBlinking) {
       s.blinkTimer -= dt;
       if (s.blinkTimer <= 0) {
         s.isBlinking = false;
-        s.blinkTimer = 2.0 + Math.random() * 4.0; 
+        s.blinkTimer = 2.0 + Math.random() * 4.0;
       }
     } else {
       s.blinkTimer -= dt;
       if (s.blinkTimer <= 0) {
         s.isBlinking = true;
-        s.blinkTimer = 0.15; 
+        s.blinkTimer = 0.15;
       }
     }
 
@@ -124,15 +137,21 @@ const Ember = {
     s.warmth += (s.growth.baseWarmth - s.warmth) * dt * 0.02;
     s.overstimulation = clamp(s.overstimulation - (dt * 0.05), 0, 1);
     s.memory.grudge = clamp(s.memory.grudge - (dt * 0.005), 0, 1);
+
+    if (s.overstimulation > 0.6) {
+      s.memory.grudge = clamp(s.memory.grudge + (dt * 0.02), 0, 1);
+      s.memory.cause = "overstimulation";
+    }
+
     s.fear = clamp(s.fear - (dt * 0.01), 0, 1);
     s.tapRhythm = clamp(s.tapRhythm - (dt * 0.1), 0, 1);
-    
+
     if (s.reliefTimer > 0) s.reliefTimer -= dt;
 
     if (s.mood === "neutral") {
       s.boredom = clamp(s.boredom + (dt * 0.01), 0, 1);
     } else {
-      s.boredom = 0.0; 
+      s.boredom = 0.0;
     }
 
     if (s.mood === "anxious") {
@@ -143,24 +162,24 @@ const Ember = {
       s.moodTimer -= dt;
     } else {
       if (s.fear > 0.7) {
-        s.mood = "terrified"; 
+        s.mood = "terrified";
         s.memory.cause = "existential";
       } else if (s.temperature > 0.85) {
-        s.mood = "overheated"; 
+        s.mood = "overheated";
         s.memory.cause = "heat";
-      } else if (s.overstimulation > 0.7 || s.tapRhythm > 0.8) { 
-        s.mood = "anxious"; 
+      } else if (s.overstimulation > 0.7 || s.tapRhythm > 0.8) {
+        s.mood = "anxious";
         s.memory.cause = "overstimulation";
       } else if (s.energy < 0.2) {
-        s.mood = "sad"; 
+        s.mood = "sad";
         s.memory.cause = "starvation";
       } else if (s.memory.grudge > 0.6) {
-        s.mood = "sad"; 
+        s.mood = "sad";
         s.memory.cause = "grudge";
       } else if (s.circadian < 0.3) {
-        s.mood = "sleepy"; 
+        s.mood = "sleepy";
       } else if (s.warmth > 0.8) {
-        s.mood = "playful"; 
+        s.mood = "playful";
         s.memory.cause = "play";
       } else {
         s.mood = "neutral";
@@ -174,9 +193,9 @@ const Ember = {
     if (this.state.lastTapTime > 0) {
       const interval = now - this.state.lastTapTime;
       if (interval < 300) {
-        this.state.tapRhythm = clamp(this.state.tapRhythm + 0.3, 0, 1); 
+        this.state.tapRhythm = clamp(this.state.tapRhythm + 0.3, 0, 1);
       } else if (interval > 1500) {
-        this.state.tapRhythm = clamp(this.state.tapRhythm - 0.2, 0, 1); 
+        this.state.tapRhythm = clamp(this.state.tapRhythm - 0.2, 0, 1);
       }
     }
     this.state.lastTapTime = now;
@@ -195,7 +214,7 @@ const Ember = {
     if (this.state.isDead) return;
     this.registerTap();
     this.state.warmth = clamp(this.state.warmth + 0.2, 0, 1);
-    this.state.overstimulation = clamp(this.state.overstimulation + 0.3 + this.state.tapRhythm * 0.3, 0, 1); 
+    this.state.overstimulation = clamp(this.state.overstimulation + 0.3 + this.state.tapRhythm * 0.3, 0, 1);
     this.state.fear = clamp(this.state.fear - 0.1, 0, 1);
     this.state.growth.baseWarmth = clamp(this.state.growth.baseWarmth + 0.001, 0.1, 1.0);
     this.save();
@@ -215,10 +234,11 @@ const Ember = {
     this.state.overstimulation = 0.0;
     this.state.tapRhythm = 0.0;
     this.state.warmth = clamp(this.state.warmth + 0.05, 0, 1);
-    this.state.moodTimer = 5.0; 
+    this.state.mood = "neutral";
+    this.state.moodTimer = 5.0;
     this.state.memory.grudge = clamp(this.state.memory.grudge - 0.3, 0, 1);
     this.state.fear = clamp(this.state.fear - 0.2, 0, 1);
-    this.state.reliefTimer = 2.0; 
+    this.state.reliefTimer = 2.0;
     this.save();
   },
 
