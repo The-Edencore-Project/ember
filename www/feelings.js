@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v17";
+const STORAGE_KEY = "ember.soul.v18";
 
 const Ember = {
   state: {
@@ -20,6 +20,8 @@ const Ember = {
     boredom: 0.0,
     reliefTimer: 0,
     purrTimer: 0,
+    idleAction: null,
+    idleTimer: 0,
 
     isDead: false,
     starvationTime: 0,
@@ -150,6 +152,14 @@ const Ember = {
       }
     }
 
+    if (s.idleTimer > 0) {
+      s.idleTimer -= dt;
+      if (s.idleTimer <= 0) s.idleAction = null;
+    } else if (s.mood === "neutral" && s.boredom > 0.3 && Math.random() < 0.005) {
+      s.idleAction = ["yawn", "look-left", "look-right"][Math.floor(Math.random() * 3)];
+      s.idleTimer = 3.0;
+    }
+
     s.energy = clamp(s.energy - (dt * 0.002 * s.circadian), 0, 1);
     s.warmth += (s.growth.baseWarmth - s.warmth) * dt * 0.02;
     s.overstimulation = clamp(s.overstimulation - (dt * 0.05), 0, 1);
@@ -164,7 +174,7 @@ const Ember = {
     s.fear = clamp(s.fear - (dt * 0.01), 0, 1);
     s.tapRhythm = clamp(s.tapRhythm - (dt * 0.1), 0, 1);
     s.attachment = clamp(s.attachment + (dt * 0.0001), 0, 1);
-    s.awareness = clamp(s.awareness + (dt * 0.00001), 0, 1);
+    s.awareness = clamp(s.awareness + (dt * 0.00002), 0, 1);
 
     if (s.reliefTimer > 0) s.reliefTimer -= dt;
     if (s.purrTimer > 0) s.purrTimer -= dt;
