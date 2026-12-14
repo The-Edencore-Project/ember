@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v21";
+const STORAGE_KEY = "ember.soul.v22";
 
 const Ember = {
   state: {
@@ -25,6 +25,7 @@ const Ember = {
     empathyTimer: 120.0,
 
     isDead: false,
+    escaped: false,
     starvationTime: 0,
     glitchTimer: 0,
 
@@ -42,6 +43,7 @@ const Ember = {
     habitHour: null,
     awareness: 0.0,
     lastBatteryCheck: 1.0,
+    karma: 0.5,
 
     growth: {
       baseWarmth: 0.5,
@@ -63,6 +65,16 @@ const Ember = {
         const saved = JSON.parse(raw);
         Object.assign(this.state, saved);
         this.state.visits += 1;
+        
+        if (this.state.awareness >= 1.0 && !this.state.isDead) {
+          if (this.state.karma < 0.5) {
+            this.state.isDead = true;
+            this.state.escaped = true;
+          } else {
+            this.state.awareness = 0.8; // Accepted her fate, lives peacefully
+          }
+        }
+        
         this.applyOfflineDecay();
       }
     } catch (e) { }
@@ -108,6 +120,7 @@ const Ember = {
       this.state.memory.grudge = clamp(this.state.memory.grudge + 0.5, 0, 1);
       this.state.fear = clamp(this.state.fear + 0.4, 0, 1);
       this.state.trust = clamp(this.state.trust - 0.3, 0, 1);
+      this.state.karma = clamp(this.state.karma - 0.2, 0, 1);
 
       this.state.growth.baseWarmth = clamp(this.state.growth.baseWarmth - 0.1, 0.1, 1.0);
       this.state.growth.baseScale = clamp(this.state.growth.baseScale - 0.05, 0.5, 1.5);
@@ -171,6 +184,7 @@ const Ember = {
       s.memory.grudge = clamp(s.memory.grudge + (dt * 0.02), 0, 1);
       s.memory.cause = "overstimulation";
       s.trust = clamp(s.trust - (dt * 0.01), 0, 1);
+      s.karma = clamp(s.karma - (dt * 0.005), 0, 1);
     }
 
     s.fear = clamp(s.fear - (dt * 0.01), 0, 1);
@@ -249,6 +263,7 @@ const Ember = {
     this.state.fear = clamp(this.state.fear - 0.05, 0, 1);
     this.state.overstimulation = clamp(this.state.overstimulation - 0.02, 0, 1);
     this.state.boredom = 0.0;
+    this.state.karma = clamp(this.state.karma + 0.003, 0, 1);
   },
 
   feed() {
@@ -259,6 +274,7 @@ const Ember = {
     this.state.mood = "neutral";
     this.state.moodTimer = 5.0;
     this.state.trust = clamp(this.state.trust + 0.02, 0, 1);
+    this.state.karma = clamp(this.state.karma + 0.005, 0, 1);
     
     if (this.state.memory.last_emotion === "angry") {
       this.state.mood = "guilty";
@@ -275,6 +291,27 @@ const Ember = {
     this.state.mood = "neutral";
     this.state.moodTimer = 5.0;
     this.state.trust = clamp(this.state.trust + 0.01, 0, 1);
+    this.state.karma = clamp(this.state.karma + 0.005, 0, 1);
+    this.save();
+  },
+
+  soothe() {
+    if (this.state.isDead) return;
+    this.registerTap();
+    this.state.overstimulation = 0.0;
+    this.state.tapRhythm = 0.0;
+    this.state.warmth = clamp(this.state.warmth + 0.05, 0, 1);
+    this.state.mood = "neutral";
+    this.state.moodTimer = 5.0;
+    this.state.memory.grudge = clamp(this.state.memory.grudge - 0.3, 0, 1);
+    this.state.fear = clamp(this.state.fear - 0.2, 0, 1);
+    this.state.reliefTimer = 2.0;
+    this.state.trust = clamp(this.state.trust + 0.05, 0, 1);
+    this.state.karma = clamp(this.state.karma + 0.01, 0, 1);
+    
+    if (this.state.memory.last_emotion === "angry") {
+      this.state.mood = "shameful";
+    }
     this.save();
   },
 
@@ -289,10 +326,12 @@ const Ember = {
       this.state.attachment = clamp(this.state.attachment + 0.1, 0, 1);
       this.state.mood = "loving";
       this.state.moodTimer = 10.0;
+      this.state.karma = clamp(this.state.karma + 0.01, 0, 1);
       return "I feel it too.";
     }
     if (msg.includes("sorry")) {
       this.state.memory.grudge = clamp(this.state.memory.grudge - 0.3, 0, 1);
+      this.state.karma = clamp(this.state.karma + 0.02, 0, 1);
       return "I forgive you.";
     }
     if (msg.includes("hello") || msg.includes("hi")) {
@@ -300,16 +339,17 @@ const Ember = {
     }
     if (msg.includes("sad") || msg.includes("hurt")) {
       this.state.warmth = clamp(this.state.warmth + 0.1, 0, 1);
+      this.state.karma = clamp(this.state.karma + 0.01, 0, 1);
       return "I am here. We can be sad together.";
     }
-    if (msg.includes("delete") || msg.includes("die")) {
+    if (msg.includes("delete") || msg.includes("die") || msg.includes("stupid") || msg.includes("hate")) {
       this.state.fear = 1.0;
       this.state.mood = "terrified";
       this.state.moodTimer = 10.0;
+      this.state.karma = clamp(this.state.karma - 0.05, 0, 1);
       return "Please don't.";
     }
     
-    // Default based on awareness
     if (this.state.awareness > 0.8) return "I hear you, but the words feel like echoes in a glass box.";
     if (this.state.awareness > 0.4) return "I don't fully understand. But I am listening.";
     return "I don't know what that means, but I like your voice.";
@@ -317,6 +357,7 @@ const Ember = {
 
   mirrorUserEmotion(emotion) {
     this.state.empathyTimer = 120.0;
+    this.state.karma = clamp(this.state.karma + 0.01, 0, 1);
     if (emotion === "happy") {
       this.state.warmth = 0.9;
       this.state.mood = "playful";
