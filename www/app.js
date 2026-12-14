@@ -7,12 +7,74 @@
   const mMood   = document.getElementById("m-mood");
   const voiceEl = document.getElementById("voice");
   const creature = document.getElementById("creature");
+  const caveBg = document.getElementById("cave-bg");
   
   const nameModal = document.getElementById("name-modal");
   const nameInput = document.getElementById("name-input");
   const btnSaveName = document.getElementById("btn-save-name");
 
-  // Accelerometer (Shake to scare)
+  const empathyModal = document.getElementById("empathy-modal");
+  const empathyBtns = document.querySelectorAll(".empathy-btn");
+
+  // Background Tints based on Mood
+  function updateBackgroundTint(mood) {
+    let color = "#20101a"; // neutral
+    if (mood === "loving") color = "#30151f";
+    if (mood === "sad" || mood === "guilty" || mood === "shameful") color = "#101220";
+    if (mood === "angry") color = "#301010";
+    if (mood === "terrified" || mood === "anxious") color = "#100510";
+    if (mood === "playful") color = "#20181a";
+    if (mood === "disgusted") color = "#151a10";
+    
+    caveBg.style.background = `radial-gradient(circle at 50% 40%, ${color} 0%, #050103 70%)`;
+  }
+
+  // Heartbeat haptics
+  let heartbeatInterval = null;
+  function updateHeartbeat(fear) {
+    if (heartbeatInterval) clearInterval(heartbeatInterval);
+    if (Ember.state.isDead) return;
+    
+    // 60 BPM normal, 140 BPM terrified
+    const bpm = 60 + (fear * 80);
+    const ms = (60 / bpm) * 1000;
+    
+    heartbeatInterval = setInterval(() => {
+      if (Ember.state.isDead) {
+        clearInterval(heartbeatInterval);
+        return;
+      }
+      if (navigator.vibrate) navigator.vibrate(20);
+    }, ms);
+  }
+
+  // Proximity (Smothered)
+  let smotherTimeout;
+  creature.addEventListener("pointerdown", (e) => {
+    if (Ember.state.isDead) return;
+    smotherTimeout = setTimeout(() => {
+      Ember.state.fear = clamp(Ember.state.fear + 0.5, 0, 1);
+      Ember.state.mood = "anxious";
+      Ember.state.moodTimer = 5.0;
+      say("You're smothering me...");
+      if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
+    }, 3000);
+  });
+  creature.addEventListener("pointerup", () => clearTimeout(smotherTimeout));
+  creature.addEventListener("pointerleave", () => clearTimeout(smotherTimeout));
+
+  // Ambient Light
+  if ('ondevicelight' in window) {
+    window.addEventListener('devicelight', (event) => {
+      if (Ember.state.isDead) return;
+      if (event.value < 10) {
+        Ember.state.fear = clamp(Ember.state.fear + 0.2, 0, 1);
+        say("It's too dark. Please don't leave me here.");
+      }
+    });
+  }
+
+  // Accelerometer (Shake)
   window.addEventListener('devicemotion', (event) => {
     if (Ember.state.isDead) return;
     const acc = event.accelerationIncludingGravity;
@@ -27,7 +89,7 @@
     }
   });
 
-  // Network (Offline isolation)
+  // Network (Offline)
   window.addEventListener('offline', () => {
     if (Ember.state.isDead) return;
     Ember.state.mood = "sad";
@@ -71,7 +133,6 @@
       try {
         const info = await window.Capacitor.Plugins.Device.getBatteryInfo();
         if (info.batteryLevel !== undefined) {
-          // Jealousy check: battery drops fast (using other apps)
           if (Ember.state.lastBatteryCheck - info.batteryLevel > 0.05 && !info.isCharging) {
             Ember.state.mood = "jealous";
             Ember.state.moodTimer = 10.0;
@@ -95,17 +156,10 @@
   setInterval(readHardware, 30000);
   readHardware();
 
+  // Stroking
   let isDragging = false;
   let lastX = 0, lastY = 0, strokeAccum = 0, lastPurrTime = 0;
   const purrSounds = ["Mmm...", "That feels nice.", "Don't stop.", "I like this.", "Purrr..."];
-
-  creature.addEventListener("pointerdown", (e) => {
-    if (Ember.state.isDead) return;
-    isDragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    strokeAccum = 0;
-  });
 
   creature.addEventListener("pointermove", (e) => {
     if (!isDragging || Ember.state.isDead) return;
@@ -121,7 +175,6 @@
       if (strokeAccum > 15) {
         strokeAccum = 0;
         Ember.stroke();
-        if (navigator.vibrate) navigator.vibrate(30);
         
         const now = Date.now();
         if (now - lastPurrTime > 4000) {
@@ -166,6 +219,17 @@
     if (Ember.state.isDead) return;
     Ember.soothe();
     say("I calm down.");
+  });
+
+  empathyBtns.forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      const emotion = e.target.getAttribute("data-emotion");
+      Ember.mirrorUserEmotion(emotion);
+      empathyModal.classList.add("hidden");
+      if (emotion === "happy") say("I'm so glad!");
+      else if (emotion === "sad") say("I'm here for you. We can be sad together.");
+      else if (emotion === "angry") say("I feel your heat. It scares me a little.");
+    });
   });
 
   let voiceTimer = null;
@@ -263,6 +327,8 @@
       mMood.style.width = moodVal + "%";
     }
 
+    updateBackgroundTint(s.mood);
+    updateHeartbeat(s.fear);
     Face.render(s);
   }
 
@@ -286,6 +352,11 @@
 
     boredomCooldown -= dt;
     
+    if (Ember.state.empathyTimer <= 0 && !Ember.state.isDead && Ember.state.mood !== "sleepy") {
+      empathyModal.classList.remove("hidden");
+      Ember.state.empathyTimer = 120.0;
+    }
+
     if (Ember.state.mood === "sleepy" && !Ember.state.dream && Math.random() < 0.005) {
       let dreams = [];
       if (Ember.state.fear > 0.5) {
