@@ -14,6 +14,7 @@ html, body {
   position: absolute;
   inset: 0;
   background: radial-gradient(circle at 50% 40%, #20101a 0%, #050103 70%);
+  transition: background 2s ease;
   z-index: -1;
 }
 
@@ -28,7 +29,7 @@ html, body {
   z-index: 1;
 }
 
-#name-modal {
+#name-modal, #empathy-modal {
   position: absolute;
   inset: 0;
   background: rgba(5, 1, 3, 0.9);
@@ -38,7 +39,7 @@ html, body {
   z-index: 100;
   transition: opacity 0.4s ease;
 }
-#name-modal.hidden {
+#name-modal.hidden, #empathy-modal.hidden {
   opacity: 0;
   pointer-events: none;
 }
@@ -73,6 +74,19 @@ html, body {
   font-family: inherit;
   font-size: 3vmin;
   cursor: pointer;
+}
+
+.empathy-options {
+  display: flex;
+  gap: 10px;
+}
+.empathy-btn {
+  border-color: #2a1838 !important;
+  color: #7a6878 !important;
+}
+.empathy-btn:active {
+  border-color: #80ffe0 !important;
+  color: #80ffe0 !important;
 }
 
 #creature {
