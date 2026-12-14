@@ -37,7 +37,7 @@ const Face = {
   render(state) {
     if (!this.flameBody) this.init();
 
-    const { energy, warmth, mood, temperature, tapRhythm, reliefTimer, isDead, glitchTimer, growth, isBlinking, purrTimer } = state;
+    const { energy, warmth, mood, temperature, tapRhythm, reliefTimer, isDead, glitchTimer, growth, isBlinking, purrTimer, idleAction } = state;
 
     if (isDead) {
       this.flameWrap.classList.add("dead");
@@ -112,9 +112,14 @@ const Face = {
     }
 
     let eyeScale = 1.0;
+    let eyeOffsetX = 0;
+
     if (mood === "sad" || mood === "sleepy") eyeScale = 0.6;
     if (mood === "playful") eyeScale = 1.2;
     if (mood === "anxious" || mood === "overheated" || mood === "terrified") eyeScale = 1.5;
+
+    if (idleAction === "look-left") eyeOffsetX = -3;
+    if (idleAction === "look-right") eyeOffsetX = 3;
 
     const blinking = isBlinking && mood !== "terrified";
     const forceBlink = mood === "sleepy" || purrTimer > 0;
@@ -123,11 +128,12 @@ const Face = {
       if (blinking || forceBlink) eye.classList.add("blink");
       else eye.classList.remove("blink");
       eye.style.transformOrigin = `${eye.getAttribute("cx")}px ${eye.getAttribute("cy")}px`;
-      eye.style.transform = `scale(${eyeScale})`;
+      eye.style.transform = `translateX(${eyeOffsetX}px) scale(${eyeScale})`;
     });
 
     let path = "M 42 110 Q 50 112 58 110";
-    if (purrTimer > 0) path = "M 40 110 Q 50 118 60 110"; // Happy purr smile
+    if (purrTimer > 0) path = "M 40 110 Q 50 118 60 110";
+    else if (idleAction === "yawn") path = "M 40 115 Q 50 100 60 115";
     else if (mood === "playful") path = "M 38 108 Q 50 128 62 108";
     else if (mood === "sad") path = "M 42 114 Q 50 105 58 114";
     else if (mood === "terrified") path = "M 42 115 Q 50 115 58 115";
