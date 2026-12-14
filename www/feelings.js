@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v18";
+const STORAGE_KEY = "ember.soul.v19";
 
 const Ember = {
   state: {
@@ -40,6 +40,7 @@ const Ember = {
     forgetfulness: 0.0,
     habitHour: null,
     awareness: 0.0,
+    lastBatteryCheck: 1.0,
 
     growth: {
       baseWarmth: 0.5,
@@ -196,25 +197,25 @@ const Ember = {
         s.moodTimer -= dt;
       } else {
         if (s.fear > 0.7) {
-          s.mood = "terrified";
-          s.memory.cause = "existential";
+          s.mood = "terrified"; s.memory.cause = "existential";
+        } else if (s.overstimulation > 0.9) {
+          s.mood = "disgusted"; s.memory.cause = "overstimulation";
         } else if (s.temperature > 0.85) {
-          s.mood = "overheated";
-          s.memory.cause = "heat";
+          s.mood = "overheated"; s.memory.cause = "heat";
         } else if (s.overstimulation > 0.7 || s.tapRhythm > 0.8) {
-          s.mood = "anxious";
-          s.memory.cause = "overstimulation";
+          s.mood = "anxious"; s.memory.cause = "overstimulation";
+        } else if (s.memory.grudge > 0.7 && s.trust < 0.3) {
+          s.mood = "angry"; s.memory.cause = "betrayal";
         } else if (s.energy < 0.2) {
-          s.mood = "sad";
-          s.memory.cause = "starvation";
+          s.mood = "sad"; s.memory.cause = "starvation";
         } else if (s.memory.grudge > 0.6) {
-          s.mood = "sad";
-          s.memory.cause = "grudge";
+          s.mood = "sad"; s.memory.cause = "grudge";
         } else if (s.circadian < 0.3) {
           s.mood = "sleepy";
+        } else if (s.attachment > 0.8 && s.trust > 0.8) {
+          s.mood = "loving";
         } else if (s.warmth > 0.8) {
-          s.mood = "playful";
-          s.memory.cause = "play";
+          s.mood = "playful"; s.memory.cause = "play";
         } else {
           s.mood = "neutral";
         }
@@ -256,6 +257,11 @@ const Ember = {
     this.state.mood = "neutral";
     this.state.moodTimer = 5.0;
     this.state.trust = clamp(this.state.trust + 0.02, 0, 1);
+    
+    if (this.state.memory.last_emotion === "angry") {
+      this.state.mood = "guilty";
+      this.state.memory.grudge = clamp(this.state.memory.grudge - 0.2, 0, 1);
+    }
     this.save();
   },
 
@@ -295,6 +301,10 @@ const Ember = {
     this.state.fear = clamp(this.state.fear - 0.2, 0, 1);
     this.state.reliefTimer = 2.0;
     this.state.trust = clamp(this.state.trust + 0.05, 0, 1);
+    
+    if (this.state.memory.last_emotion === "angry") {
+      this.state.mood = "shameful";
+    }
     this.save();
   },
 
