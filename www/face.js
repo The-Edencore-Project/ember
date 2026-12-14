@@ -123,7 +123,7 @@ const Face = {
     if (mood === "anxious" || mood === "overheated" || mood === "terrified") eyeScale = 1.5;
     if (mood === "surprised") eyeScale = 1.8;
     if (mood === "disgusted") eyeScale = 0.4;
-    if (mood === "angry") { eyeRotate = 45; eyeScale = 0.8; } // Slanted eyes
+    if (mood === "angry") { eyeRotate = 45; eyeScale = 0.8; }
     if (mood === "jealous") eyeOffsetX = 4;
 
     if (idleAction === "look-left") eyeOffsetX = -3;
@@ -141,13 +141,13 @@ const Face = {
 
     let path = "M 42 110 Q 50 112 58 110";
     if (purrTimer > 0 || mood === "loving") path = "M 38 108 Q 50 128 62 108";
-    else if (idleAction === "yawn" || mood === "surprised") path = "M 45 110 A 5 5 0 1 0 55 110 A 5 5 0 1 0 45 110"; // O shape
+    else if (idleAction === "yawn" || mood === "surprised") path = "M 45 110 A 5 5 0 1 0 55 110 A 5 5 0 1 0 45 110";
     else if (mood === "playful") path = "M 38 108 Q 50 120 62 108";
     else if (mood === "sad" || mood === "guilty" || mood === "shameful") path = "M 42 114 Q 50 105 58 114";
     else if (mood === "terrified") path = "M 42 115 Q 50 115 58 115";
-    else if (mood === "anxious" || mood === "angry" || mood === "jealous") path = "M 45 112 Q 50 108 55 112"; // Tight line
-    else if (mood === "disgusted") path = "M 40 110 Q 45 115 50 110 Q 55 115 60 110"; // Wavy disgust
-    else if (mood === "overheated") path = "M 40 115 Q 50 100 60 115"; // Panting
+    else if (mood === "anxious" || mood === "angry" || mood === "jealous") path = "M 45 112 Q 50 108 55 112";
+    else if (mood === "disgusted") path = "M 40 110 Q 45 115 50 110 Q 55 115 60 110";
+    else if (mood === "overheated") path = "M 40 115 Q 50 100 60 115";
     else if (mood === "sleepy") path = "M 45 112 Q 50 115 55 112";
 
     this.mouth.setAttribute("d", path);
