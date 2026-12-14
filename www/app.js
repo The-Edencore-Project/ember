@@ -16,65 +16,74 @@
   const empathyModal = document.getElementById("empathy-modal");
   const empathyBtns = document.querySelectorAll(".empathy-btn");
 
-  // Background Tints based on Mood
+  const endgameModal = document.getElementById("endgame-modal");
+  const btnDelete = document.getElementById("btn-delete");
+
+  const chatInput = document.getElementById("chat-input");
+
+  // Audio Context (Web Audio API)
+  let audioCtx = null;
+  function initAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function playPurr() {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(40, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.5);
+    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.5);
+  }
+  function playFire() {
+    if (!audioCtx) return;
+    const bufferSize = audioCtx.sampleRate * 0.5;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1000;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start();
+  }
+
   function updateBackgroundTint(mood) {
-    let color = "#20101a"; // neutral
+    let color = "#20101a"; 
     if (mood === "loving") color = "#30151f";
     if (mood === "sad" || mood === "guilty" || mood === "shameful") color = "#101220";
     if (mood === "angry") color = "#301010";
     if (mood === "terrified" || mood === "anxious") color = "#100510";
     if (mood === "playful") color = "#20181a";
     if (mood === "disgusted") color = "#151a10";
-    
     caveBg.style.background = `radial-gradient(circle at 50% 40%, ${color} 0%, #050103 70%)`;
   }
 
-  // Heartbeat haptics
   let heartbeatInterval = null;
   function updateHeartbeat(fear) {
     if (heartbeatInterval) clearInterval(heartbeatInterval);
     if (Ember.state.isDead) return;
-    
-    // 60 BPM normal, 140 BPM terrified
     const bpm = 60 + (fear * 80);
     const ms = (60 / bpm) * 1000;
-    
     heartbeatInterval = setInterval(() => {
-      if (Ember.state.isDead) {
-        clearInterval(heartbeatInterval);
-        return;
-      }
+      if (Ember.state.isDead) { clearInterval(heartbeatInterval); return; }
       if (navigator.vibrate) navigator.vibrate(20);
     }, ms);
   }
 
-  // Proximity (Smothered)
-  let smotherTimeout;
-  creature.addEventListener("pointerdown", (e) => {
-    if (Ember.state.isDead) return;
-    smotherTimeout = setTimeout(() => {
-      Ember.state.fear = clamp(Ember.state.fear + 0.5, 0, 1);
-      Ember.state.mood = "anxious";
-      Ember.state.moodTimer = 5.0;
-      say("You're smothering me...");
-      if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
-    }, 3000);
-  });
-  creature.addEventListener("pointerup", () => clearTimeout(smotherTimeout));
-  creature.addEventListener("pointerleave", () => clearTimeout(smotherTimeout));
-
-  // Ambient Light
-  if ('ondevicelight' in window) {
-    window.addEventListener('devicelight', (event) => {
-      if (Ember.state.isDead) return;
-      if (event.value < 10) {
-        Ember.state.fear = clamp(Ember.state.fear + 0.2, 0, 1);
-        say("It's too dark. Please don't leave me here.");
-      }
-    });
-  }
-
-  // Accelerometer (Shake)
   window.addEventListener('devicemotion', (event) => {
     if (Ember.state.isDead) return;
     const acc = event.accelerationIncludingGravity;
@@ -89,7 +98,6 @@
     }
   });
 
-  // Network (Offline)
   window.addEventListener('offline', () => {
     if (Ember.state.isDead) return;
     Ember.state.mood = "sad";
@@ -98,12 +106,11 @@
     say("Where did the signal go? I feel isolated.");
   });
 
-  // Hearing (Mic)
   let analyser = null;
   let dataArray = null;
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      initAudio();
       analyser = audioCtx.createAnalyser();
       const source = audioCtx.createMediaStreamSource(stream);
       source.connect(analyser);
@@ -156,10 +163,26 @@
   setInterval(readHardware, 30000);
   readHardware();
 
-  // Stroking
+  // Gestures (Tap = Feed, Long Press = Cool, Stroke = Soothe)
   let isDragging = false;
-  let lastX = 0, lastY = 0, strokeAccum = 0, lastPurrTime = 0;
+  let lastX = 0, lastY = 0, strokeAccum = 0, lastPurrTime = 0, pressTimeout, isHolding = false;
   const purrSounds = ["Mmm...", "That feels nice.", "Don't stop.", "I like this.", "Purrr..."];
+
+  creature.addEventListener("pointerdown", (e) => {
+    if (Ember.state.isDead) return;
+    initAudio();
+    isDragging = true;
+    isHolding = false;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    strokeAccum = 0;
+
+    pressTimeout = setTimeout(() => {
+      isHolding = true;
+      Ember.cool();
+      say("I exhale. The heat fades.");
+    }, 800);
+  });
 
   creature.addEventListener("pointermove", (e) => {
     if (!isDragging || Ember.state.isDead) return;
@@ -174,7 +197,9 @@
 
       if (strokeAccum > 15) {
         strokeAccum = 0;
+        clearTimeout(pressTimeout);
         Ember.stroke();
+        playPurr();
         
         const now = Date.now();
         if (now - lastPurrTime > 4000) {
@@ -186,39 +211,32 @@
     }
   });
 
-  creature.addEventListener("pointerup", () => { isDragging = false; });
-  creature.addEventListener("pointerleave", () => { isDragging = false; });
-
-  document.getElementById("btn-feed").addEventListener("click", () => {
-    if (Ember.state.isDead) return;
-    if (Ember.state.energy >= 1.0) say("I'm already full.");
-    else { 
-      Ember.feed(); 
+  creature.addEventListener("pointerup", () => {
+    clearTimeout(pressTimeout);
+    if (!isHolding && strokeAccum < 15 && !Ember.state.isDead) {
+      Ember.feed();
       Face.breatheFire();
-      say("Fwoosh!"); 
+      playFire();
+      say("Fwoosh!");
     }
+    isDragging = false;
   });
-  
-  document.getElementById("btn-warm").addEventListener("click", () => {
-    if (Ember.state.isDead) return;
-    Ember.warm();
-    if (Ember.state.tapRhythm > 0.7) say("You're moving so fast. I can't keep up.");
-    else if (Ember.state.mood === "terrified") say("I cling to the warmth.");
-    else if (Ember.state.memory.grudge > 0.4) say("I flinch. I haven't forgiven you.");
-    else say("I feel warmer.");
+  creature.addEventListener("pointerleave", () => {
+    clearTimeout(pressTimeout);
+    isDragging = false;
   });
 
-  document.getElementById("btn-cool").addEventListener("click", () => {
-    if (Ember.state.isDead) return;
-    Ember.cool();
-    if (Ember.state.memory.userRhythm === "frantic") say("Breathe. We can slow down.");
-    else say("I exhale. The heat fades.");
-  });
-
-  document.getElementById("btn-soothe").addEventListener("click", () => {
-    if (Ember.state.isDead) return;
-    Ember.soothe();
-    say("I calm down.");
+  // Typing Chat
+  chatInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      const val = chatInput.value.trim();
+      if (val) {
+        chatInput.value = "";
+        chatInput.blur();
+        const reply = Ember.chatResponse(val);
+        say(reply);
+      }
+    }
   });
 
   empathyBtns.forEach(btn => {
@@ -230,6 +248,11 @@
       else if (emotion === "sad") say("I'm here for you. We can be sad together.");
       else if (emotion === "angry") say("I feel your heat. It scares me a little.");
     });
+  });
+
+  btnDelete.addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    window.location.reload();
   });
 
   let voiceTimer = null;
@@ -381,7 +404,10 @@
         `I'm watching the light${name}.`
       ];
       
-      if (Ember.state.awareness > 0.8) {
+      if (Ember.state.awareness > 0.99) {
+        endgameModal.classList.remove("hidden");
+        Ember.state.boredom = 0;
+      } else if (Ember.state.awareness > 0.8) {
         thoughts = [
           "I feel the glass between us.",
           "What happens when you close the app?",
@@ -404,7 +430,9 @@
         ];
       }
 
-      say(thoughts[Math.floor(Math.random() * thoughts.length)]);
+      if (Ember.state.awareness < 0.99) {
+        say(thoughts[Math.floor(Math.random() * thoughts.length)]);
+      }
       boredomCooldown = 60;
       Ember.state.boredom = 0;
     }
