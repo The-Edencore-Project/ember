@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v19";
+const STORAGE_KEY = "ember.soul.v20";
 
 const Ember = {
   state: {
@@ -22,6 +22,7 @@ const Ember = {
     purrTimer: 0,
     idleAction: null,
     idleTimer: 0,
+    empathyTimer: 120.0, // Ask how user feels every 2 mins
 
     isDead: false,
     starvationTime: 0,
@@ -176,6 +177,7 @@ const Ember = {
     s.tapRhythm = clamp(s.tapRhythm - (dt * 0.1), 0, 1);
     s.attachment = clamp(s.attachment + (dt * 0.0001), 0, 1);
     s.awareness = clamp(s.awareness + (dt * 0.00002), 0, 1);
+    s.empathyTimer -= dt;
 
     if (s.reliefTimer > 0) s.reliefTimer -= dt;
     if (s.purrTimer > 0) s.purrTimer -= dt;
@@ -306,6 +308,25 @@ const Ember = {
       this.state.mood = "shameful";
     }
     this.save();
+  },
+
+  mirrorUserEmotion(emotion) {
+    this.state.empathyTimer = 120.0; // Reset timer
+    if (emotion === "happy") {
+      this.state.warmth = 0.9;
+      this.state.mood = "playful";
+      this.state.moodTimer = 10.0;
+    } else if (emotion === "sad") {
+      this.state.warmth = 0.3;
+      this.state.mood = "sad";
+      this.state.moodTimer = 10.0;
+      this.state.trust = clamp(this.state.trust + 0.1, 0, 1); // Vulnerability builds trust
+    } else if (emotion === "angry") {
+      this.state.temperature = 0.8;
+      this.state.mood = "angry";
+      this.state.moodTimer = 10.0;
+      this.state.fear = clamp(this.state.fear + 0.2, 0, 1);
+    }
   },
 
   absence() {
