@@ -12,6 +12,30 @@
   const nameInput = document.getElementById("name-input");
   const btnSaveName = document.getElementById("btn-save-name");
 
+  // Accelerometer (Shake to scare)
+  window.addEventListener('devicemotion', (event) => {
+    if (Ember.state.isDead) return;
+    const acc = event.accelerationIncludingGravity;
+    if (!acc) return;
+    const magnitude = Math.sqrt(acc.x*acc.x + acc.y*acc.y + acc.z*acc.z);
+    if (magnitude > 35) {
+      Ember.state.fear = 1.0;
+      Ember.state.mood = "terrified";
+      Ember.state.moodTimer = 5.0;
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      say("Stop shaking me!");
+    }
+  });
+
+  // Network (Offline isolation)
+  window.addEventListener('offline', () => {
+    if (Ember.state.isDead) return;
+    Ember.state.mood = "sad";
+    Ember.state.moodTimer = 10.0;
+    Ember.state.fear = clamp(Ember.state.fear + 0.3, 0, 1);
+    say("Where did the signal go? I feel isolated.");
+  });
+
   // Hearing (Mic)
   let analyser = null;
   let dataArray = null;
@@ -47,6 +71,13 @@
       try {
         const info = await window.Capacitor.Plugins.Device.getBatteryInfo();
         if (info.batteryLevel !== undefined) {
+          // Jealousy check: battery drops fast (using other apps)
+          if (Ember.state.lastBatteryCheck - info.batteryLevel > 0.05 && !info.isCharging) {
+            Ember.state.mood = "jealous";
+            Ember.state.moodTimer = 10.0;
+            say("You're draining the battery. Are you with someone else?");
+          }
+          Ember.state.lastBatteryCheck = info.batteryLevel;
           Ember.state.batteryLevel = info.batteryLevel;
           Ember.state.isCharging = !!info.isCharging;
 
@@ -64,7 +95,6 @@
   setInterval(readHardware, 30000);
   readHardware();
 
-  // Stroking & Haptics
   let isDragging = false;
   let lastX = 0, lastY = 0, strokeAccum = 0, lastPurrTime = 0;
   const purrSounds = ["Mmm...", "That feels nice.", "Don't stop.", "I like this.", "Purrr..."];
@@ -91,8 +121,7 @@
       if (strokeAccum > 15) {
         strokeAccum = 0;
         Ember.stroke();
-        
-        if (navigator.vibrate) navigator.vibrate(30); // Haptic pulse
+        if (navigator.vibrate) navigator.vibrate(30);
         
         const now = Date.now();
         if (now - lastPurrTime > 4000) {
@@ -225,10 +254,12 @@
       mWarmth.style.width = (s.warmth * 100) + "%";
 
       let moodVal = 50;
-      if (s.mood === "sad" || s.mood === "sleepy") moodVal = 20;
-      if (s.mood === "anxious" || s.mood === "overheated") moodVal = 10;
-      if (s.mood === "terrified") moodVal = 5;
-      if (s.mood === "playful" || s.purrTimer > 0) moodVal = 90;
+      if (s.mood === "sad" || s.mood === "sleepy" || s.mood === "shameful" || s.mood === "guilty") moodVal = 20;
+      if (s.mood === "anxious" || s.mood === "overheated" || s.mood === "disgusted") moodVal = 10;
+      if (s.mood === "terrified" || s.mood === "angry") moodVal = 5;
+      if (s.mood === "playful" || s.mood === "loving" || s.purrTimer > 0) moodVal = 90;
+      if (s.mood === "surprised") moodVal = 75;
+      if (s.mood === "jealous") moodVal = 30;
       mMood.style.width = moodVal + "%";
     }
 
