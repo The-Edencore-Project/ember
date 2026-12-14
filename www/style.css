@@ -83,6 +83,7 @@ html, body {
   justify-content: center;
   align-items: flex-end;
   position: relative;
+  touch-action: none; /* Prevents scrolling while stroking */
 }
 
 #flame-rig {
@@ -104,6 +105,14 @@ html, body {
   0%   { transform: scale(1) translateY(0); }
   50%  { transform: scale(1.02) translateY(-2px); }
   100% { transform: scale(0.98) translateY(1px); }
+}
+
+.purr {
+  animation: purr-glow 0.8s ease-in-out infinite alternate;
+}
+@keyframes purr-glow {
+  from { filter: brightness(1.1) drop-shadow(0 0 10px #ff4500); }
+  to { filter: brightness(1.3) drop-shadow(0 0 25px #ffcc00); }
 }
 
 .wings {
