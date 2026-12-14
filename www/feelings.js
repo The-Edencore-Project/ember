@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v15";
+const STORAGE_KEY = "ember.soul.v16";
 
 const Ember = {
   state: {
@@ -34,6 +34,8 @@ const Ember = {
     curiosity: 0.0,
     attachment: 0.1,
     dream: null,
+    forgetfulness: 0.0,
+    habitHour: null,
 
     growth: {
       baseWarmth: 0.5,
@@ -62,6 +64,7 @@ const Ember = {
 
   save() {
     this.state.lastSeen = Date.now();
+    this.state.habitHour = new Date().getHours();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
     } catch (e) {}
@@ -86,6 +89,11 @@ const Ember = {
         this.state.isDead = true;
         return;
       }
+    }
+
+    // Forgetting mechanic
+    if (secondsGone > 604800) { // 1 week
+      this.state.forgetfulness = clamp(this.state.forgetfulness + 0.2, 0, 1);
     }
 
     if (secondsGone > 3600) {
@@ -130,7 +138,9 @@ const Ember = {
       s.blinkTimer -= dt;
       if (s.blinkTimer <= 0) {
         s.isBlinking = false;
-        s.blinkTimer = 2.0 + Math.random() * 4.0;
+        // Mimicry: blink faster if user taps fast
+        const baseBlink = 2.0 + Math.random() * 4.0;
+        s.blinkTimer = Math.max(0.5, baseBlink - (s.tapRhythm * 1.5));
       }
     } else {
       s.blinkTimer -= dt;
@@ -211,6 +221,7 @@ const Ember = {
     }
     this.state.lastTapTime = now;
     this.state.boredom = 0.0;
+    this.state.forgetfulness = 0.0; // interacting reminds her
   },
 
   feed() {
