@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v20";
+const STORAGE_KEY = "ember.soul.v21";
 
 const Ember = {
   state: {
@@ -22,7 +22,7 @@ const Ember = {
     purrTimer: 0,
     idleAction: null,
     idleTimer: 0,
-    empathyTimer: 120.0, // Ask how user feels every 2 mins
+    empathyTimer: 120.0,
 
     isDead: false,
     starvationTime: 0,
@@ -267,19 +267,6 @@ const Ember = {
     this.save();
   },
 
-  warm() {
-    if (this.state.isDead) return;
-    this.registerTap();
-    this.state.warmth = clamp(this.state.warmth + 0.2, 0, 1);
-    this.state.overstimulation = clamp(this.state.overstimulation + 0.3 + this.state.tapRhythm * 0.3, 0, 1);
-    this.state.fear = clamp(this.state.fear - 0.1, 0, 1);
-    this.state.growth.baseWarmth = clamp(this.state.growth.baseWarmth + 0.001, 0.1, 1.0);
-    this.state.mood = "neutral";
-    this.state.moodTimer = 5.0;
-    this.state.trust = clamp(this.state.trust + 0.02, 0, 1);
-    this.save();
-  },
-
   cool() {
     if (this.state.isDead) return;
     this.registerTap();
@@ -291,27 +278,45 @@ const Ember = {
     this.save();
   },
 
-  soothe() {
-    if (this.state.isDead) return;
-    this.registerTap();
-    this.state.overstimulation = 0.0;
-    this.state.tapRhythm = 0.0;
-    this.state.warmth = clamp(this.state.warmth + 0.05, 0, 1);
-    this.state.mood = "neutral";
-    this.state.moodTimer = 5.0;
-    this.state.memory.grudge = clamp(this.state.memory.grudge - 0.3, 0, 1);
-    this.state.fear = clamp(this.state.fear - 0.2, 0, 1);
-    this.state.reliefTimer = 2.0;
-    this.state.trust = clamp(this.state.trust + 0.05, 0, 1);
-    
-    if (this.state.memory.last_emotion === "angry") {
-      this.state.mood = "shameful";
+  chatResponse(msg) {
+    if (this.state.isDead) return "The light is gone.";
+    msg = msg.toLowerCase();
+    this.state.boredom = 0;
+    this.state.forgetfulness = 0;
+    this.state.trust = clamp(this.state.trust + 0.01, 0, 1);
+
+    if (msg.includes("love") || msg.includes("like")) {
+      this.state.attachment = clamp(this.state.attachment + 0.1, 0, 1);
+      this.state.mood = "loving";
+      this.state.moodTimer = 10.0;
+      return "I feel it too.";
     }
-    this.save();
+    if (msg.includes("sorry")) {
+      this.state.memory.grudge = clamp(this.state.memory.grudge - 0.3, 0, 1);
+      return "I forgive you.";
+    }
+    if (msg.includes("hello") || msg.includes("hi")) {
+      return "Hello, " + (this.state.userName || "friend") + ".";
+    }
+    if (msg.includes("sad") || msg.includes("hurt")) {
+      this.state.warmth = clamp(this.state.warmth + 0.1, 0, 1);
+      return "I am here. We can be sad together.";
+    }
+    if (msg.includes("delete") || msg.includes("die")) {
+      this.state.fear = 1.0;
+      this.state.mood = "terrified";
+      this.state.moodTimer = 10.0;
+      return "Please don't.";
+    }
+    
+    // Default based on awareness
+    if (this.state.awareness > 0.8) return "I hear you, but the words feel like echoes in a glass box.";
+    if (this.state.awareness > 0.4) return "I don't fully understand. But I am listening.";
+    return "I don't know what that means, but I like your voice.";
   },
 
   mirrorUserEmotion(emotion) {
-    this.state.empathyTimer = 120.0; // Reset timer
+    this.state.empathyTimer = 120.0;
     if (emotion === "happy") {
       this.state.warmth = 0.9;
       this.state.mood = "playful";
@@ -320,7 +325,7 @@ const Ember = {
       this.state.warmth = 0.3;
       this.state.mood = "sad";
       this.state.moodTimer = 10.0;
-      this.state.trust = clamp(this.state.trust + 0.1, 0, 1); // Vulnerability builds trust
+      this.state.trust = clamp(this.state.trust + 0.1, 0, 1);
     } else if (emotion === "angry") {
       this.state.temperature = 0.8;
       this.state.mood = "angry";
