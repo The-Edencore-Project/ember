@@ -2,7 +2,6 @@
   "appId": "com.ember.soul",
   "appName": "Ember",
   "webDir": "www",
-  "bundledWebRuntime": true,
   "server": {
     "androidScheme": "https"
   },
