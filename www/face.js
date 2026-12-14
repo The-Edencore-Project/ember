@@ -1,24 +1,36 @@
 const Face = {
   flameBody: null,
   mouth: null,
-  eyes: [],
+  eyeL: null,
+  eyeR: null,
+  browL: null,
+  browR: null,
   group: null,
   flameRig: null,
   flameWrap: null,
   tail: null,
-  wings: null,
+  leftArm: null,
+  rightArm: null,
+  leftLeg: null,
+  rightLeg: null,
   fireBreath: null,
   sleepZ: null,
 
   init() {
     this.flameBody = document.getElementById("flame-body");
     this.mouth = document.getElementById("mouth");
-    this.eyes = document.querySelectorAll(".eye");
+    this.eyeL = document.getElementById("eye-left-group");
+    this.eyeR = document.getElementById("eye-right-group");
+    this.browL = document.getElementById("brow-left");
+    this.browR = document.getElementById("brow-right");
     this.group = document.getElementById("face-group");
     this.flameRig = document.getElementById("flame-rig");
     this.flameWrap = document.getElementById("flame");
     this.tail = document.getElementById("tail");
-    this.wings = document.getElementById("wings");
+    this.leftArm = document.getElementById("left-arm");
+    this.rightArm = document.getElementById("right-arm");
+    this.leftLeg = document.getElementById("left-leg");
+    this.rightLeg = document.getElementById("right-leg");
     this.fireBreath = document.getElementById("fire-breath");
     this.sleepZ = document.getElementById("sleep-z");
   },
@@ -46,13 +58,10 @@ const Face = {
       this.flameWrap.style.filter = "";
       this.flameWrap.style.opacity = "";
       this.tail.classList.remove("wag");
-      this.wings.classList.remove("flap");
       this.sleepZ.classList.remove("show");
-      this.mouth.setAttribute("d", "M 45 115 Q 50 115 55 115");
-      this.eyes.forEach(e => {
-        e.classList.remove("blink");
-        e.style.transform = "scale(0)";
-      });
+      this.mouth.setAttribute("d", "M 45 95 L 55 95");
+      this.eyeL.style.transform = "scale(1, 0.1)";
+      this.eyeR.style.transform = "scale(1, 0.1)";
       return;
     } else {
       this.flameWrap.classList.remove("dead");
@@ -105,51 +114,135 @@ const Face = {
 
     if (mood === "playful" || mood === "loving" || purrTimer > 0) {
       this.tail.classList.add("wag");
-      this.wings.classList.add("flap");
-    } else if (mood === "anxious" || mood === "terrified" || mood === "angry") {
-      this.tail.classList.remove("wag");
-      this.wings.classList.add("flap");
     } else {
       this.tail.classList.remove("wag");
-      this.wings.classList.remove("flap");
     }
 
-    let eyeScale = 1.0;
-    let eyeOffsetX = 0;
-    let eyeRotate = 0;
+    // Default states
+    let eyeScaleX = 1, eyeScaleY = 1;
+    let pupilScale = 1;
+    let browLOpacity = 0, browROpacity = 0;
+    let browLTransform = "", browRTransform = "";
+    let armLTransform = "", armRTransform = "";
+    let legLTransform = "", legRTransform = "";
+    let mouthPath = "M 45 95 Q 50 100 55 95";
 
-    if (mood === "sad" || mood === "sleepy" || mood === "shameful" || mood === "guilty") eyeScale = 0.6;
-    if (mood === "playful" || mood === "loving") eyeScale = 1.2;
-    if (mood === "anxious" || mood === "overheated" || mood === "terrified") eyeScale = 1.5;
-    if (mood === "surprised") eyeScale = 1.8;
-    if (mood === "disgusted") eyeScale = 0.4;
-    if (mood === "angry") { eyeRotate = 45; eyeScale = 0.8; }
-    if (mood === "jealous") eyeOffsetX = 4;
+    if (mood === "playful") {
+      eyeScaleY = 0.8;
+      mouthPath = "M 40 95 Q 50 110 60 95";
+      armLTransform = "rotate(30, 30, 85)";
+      armRTransform = "rotate(-30, 70, 85)";
+    } else if (mood === "sad" || mood === "guilty" || mood === "shameful") {
+      eyeScaleY = 0.8;
+      pupilScale = 0.8;
+      browLOpacity = 1; browROpacity = 1;
+      browLTransform = "rotate(20, 36, 61)";
+      browRTransform = "rotate(-20, 64, 61)";
+      mouthPath = "M 45 100 Q 50 95 55 100";
+      armLTransform = "rotate(-20, 30, 85)";
+      armRTransform = "rotate(20, 70, 85)";
+    } else if (mood === "angry") {
+      eyeScaleY = 1;
+      pupilScale = 0.8;
+      browLOpacity = 1; browROpacity = 1;
+      browLTransform = "rotate(-30, 36, 61)";
+      browRTransform = "rotate(30, 64, 61)";
+      mouthPath = "M 45 100 L 55 100";
+    } else if (mood === "terrified") {
+      eyeScaleX = 1.2; eyeScaleY = 1.2;
+      pupilScale = 0.4;
+      browLOpacity = 1; browROpacity = 1;
+      browLTransform = "rotate(20, 36, 61)";
+      browRTransform = "rotate(-20, 64, 61)";
+      mouthPath = "M 45 100 Q 50 105 55 100";
+    } else if (mood === "loving") {
+      eyeScaleY = 0.6;
+      mouthPath = "M 40 95 Q 50 110 60 95";
+    } else if (mood === "sleepy" || purrTimer > 0) {
+      eyeScaleY = 0.1;
+      mouthPath = "M 45 95 Q 50 98 55 95";
+    } else if (mood === "anxious" || mood === "overheated" || mood === "jealous") {
+      eyeScaleX = 1.1; eyeScaleY = 1.1;
+      pupilScale = 0.6;
+      browLOpacity = 1; browROpacity = 1;
+      browLTransform = "rotate(10, 36, 61)";
+      browRTransform = "rotate(-10, 64, 61)";
+      mouthPath = "M 45 98 Q 50 96 55 98";
+    } else if (mood === "surprised") {
+      eyeScaleX = 1.3; eyeScaleY = 1.3;
+      pupilScale = 0.5;
+      mouthPath = "M 45 95 A 5 5 0 1 0 55 95 A 5 5 0 1 0 45 95";
+    } else if (mood === "disgusted") {
+      eyeScaleY = 0.6;
+      pupilScale = 0.8;
+      browLOpacity = 1; browROpacity = 1;
+      browLTransform = "rotate(-15, 36, 61)";
+      browRTransform = "rotate(15, 64, 61)";
+      mouthPath = "M 42 98 Q 46 102 50 98 Q 54 102 58 98";
+    }
 
-    if (idleAction === "look-left") eyeOffsetX = -3;
-    if (idleAction === "look-right") eyeOffsetX = 3;
+    if (idleAction === "yawn") {
+      mouthPath = "M 45 95 A 5 8 0 1 0 55 95 A 5 8 0 1 0 45 95";
+      armLTransform = "rotate(60, 30, 85)";
+      armRTransform = "rotate(-60, 70, 85)";
+      eyeScaleY = 0.1;
+    }
 
+    if (idleAction === "look-left") {
+      this.eyeL.style.transform += " translateX(-3px)";
+      this.eyeR.style.transform += " translateX(-3px)";
+    }
+    if (idleAction === "look-right") {
+      this.eyeL.style.transform += " translateX(3px)";
+      this.eyeR.style.transform += " translateX(3px)";
+    }
+
+    // Apply Eyes & Pupils
+    this.eyeL.style.transform = `scale(${eyeScaleX}, ${eyeScaleY})`;
+    this.eyeR.style.transform = `scale(${eyeScaleX}, ${eyeScaleY})`;
+    
+    const pupilL = this.eyeL.querySelector('.pupil');
+    const pupilR = this.eyeR.querySelector('.pupil');
+    const hL = this.eyeL.querySelector('.highlight');
+    const hR = this.eyeR.querySelector('.highlight');
+    const lashL = this.eyeL.querySelector('.lash');
+    const lashR = this.eyeR.querySelector('.lash');
+
+    if (pupilL) pupilL.style.transform = `scale(${pupilScale})`;
+    if (pupilR) pupilR.style.transform = `scale(${pupilScale})`;
+    
+    const showHighlights = pupilScale > 0.5 && eyeScaleY > 0.5;
+    if (hL) hL.style.opacity = showHighlights ? 1 : 0;
+    if (hR) hR.style.opacity = showHighlights ? 1 : 0;
+
+    const showLashes = eyeScaleY > 0.5;
+    if (lashL) lashL.style.opacity = showLashes ? 1 : 0;
+    if (lashR) lashR.style.opacity = showLashes ? 1 : 0;
+
+    // Blink override
     const blinking = isBlinking && mood !== "terrified" && mood !== "surprised";
-    const forceBlink = mood === "sleepy" || purrTimer > 0;
+    if (blinking || purrTimer > 0 || mood === "sleepy") {
+      this.eyeL.style.transform = `scale(${eyeScaleX}, 0.1)`;
+      this.eyeR.style.transform = `scale(${eyeScaleX}, 0.1)`;
+      if (lashL) lashL.style.opacity = 0;
+      if (lashR) lashR.style.opacity = 0;
+      if (hL) hL.style.opacity = 0;
+      if (hR) hR.style.opacity = 0;
+    }
 
-    this.eyes.forEach(eye => {
-      if (blinking || forceBlink) eye.classList.add("blink");
-      else eye.classList.remove("blink");
-      eye.style.transformOrigin = `${eye.getAttribute("cx")}px ${eye.getAttribute("cy")}px`;
-      eye.style.transform = `translateX(${eyeOffsetX}px) rotate(${eyeRotate}deg) scale(${eyeScale})`;
-    });
+    // Apply Brows
+    this.browL.style.opacity = browLOpacity;
+    this.browR.style.opacity = browROpacity;
+    this.browL.style.transform = browLTransform;
+    this.browR.style.transform = browRTransform;
 
-    let path = "M 42 110 Q 50 112 58 110";
-    if (purrTimer > 0 || mood === "loving") path = "M 38 108 Q 50 128 62 108";
-    else if (idleAction === "yawn" || mood === "surprised") path = "M 45 110 A 5 5 0 1 0 55 110 A 5 5 0 1 0 45 110";
-    else if (mood === "playful") path = "M 38 108 Q 50 120 62 108";
-    else if (mood === "sad" || mood === "guilty" || mood === "shameful") path = "M 42 114 Q 50 105 58 114";
-    else if (mood === "terrified") path = "M 42 115 Q 50 115 58 115";
-    else if (mood === "anxious" || mood === "angry" || mood === "jealous") path = "M 45 112 Q 50 108 55 112";
-    else if (mood === "disgusted") path = "M 40 110 Q 45 115 50 110 Q 55 115 60 110";
-    else if (mood === "overheated") path = "M 40 115 Q 50 100 60 115";
-    else if (mood === "sleepy") path = "M 45 112 Q 50 115 55 112";
+    // Apply Limbs
+    this.leftArm.style.transform = armLTransform;
+    this.rightArm.style.transform = armRTransform;
+    this.leftLeg.style.transform = legLTransform;
+    this.rightLeg.style.transform = legRTransform;
 
-    this.mouth.setAttribute("d", path);
+    // Apply Mouth
+    this.mouth.setAttribute("d", mouthPath);
   },
 };
