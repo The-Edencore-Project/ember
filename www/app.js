@@ -6,6 +6,10 @@
   const mWarmth = document.getElementById("m-warmth");
   const mMood   = document.getElementById("m-mood");
   const voiceEl = document.getElementById("voice");
+  
+  const nameModal = document.getElementById("name-modal");
+  const nameInput = document.getElementById("name-input");
+  const btnSaveName = document.getElementById("btn-save-name");
 
   async function readHardware() {
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Device) {
@@ -31,37 +35,40 @@
 
   document.getElementById("btn-feed").addEventListener("click", () => {
     if (Ember.state.isDead) return;
-    if (Ember.state.energy >= 1.0) say("She is already full from the charger.");
-    else { Ember.feed(); say("Ember flares up."); }
+    if (Ember.state.energy >= 1.0) say("I'm already full.");
+    else { 
+      Ember.feed(); 
+      Face.breatheFire();
+      say("Fwoosh!"); 
+    }
   });
-
+  
   document.getElementById("btn-warm").addEventListener("click", () => {
     if (Ember.state.isDead) return;
     Ember.warm();
     if (Ember.state.tapRhythm > 0.7) say("You're moving so fast. I can't keep up.");
-    else if (Ember.state.mood === "terrified") say("She clings to the warmth.");
-    else if (Ember.state.memory.grudge > 0.4) say("She flinches. She hasn't forgiven you.");
-    else say("She glows warmer.");
+    else if (Ember.state.mood === "terrified") say("I cling to the warmth.");
+    else if (Ember.state.memory.grudge > 0.4) say("I flinch. I haven't forgiven you.");
+    else say("I feel warmer.");
   });
 
   document.getElementById("btn-cool").addEventListener("click", () => {
     if (Ember.state.isDead) return;
     Ember.cool();
-    if (Ember.state.memory.userRhythm === "frantic") say("'Breathe. We can slow down.'");
-    else say("She exhales. The heat fades.");
+    if (Ember.state.memory.userRhythm === "frantic") say("Breathe. We can slow down.");
+    else say("I exhale. The heat fades.");
   });
 
   document.getElementById("btn-soothe").addEventListener("click", () => {
     if (Ember.state.isDead) return;
     Ember.soothe();
-    say("She calms down.");
+    say("I calm down.");
   });
 
   let voiceTimer = null;
   function say(text) {
     voiceEl.textContent = text;
     voiceEl.classList.add("show");
-
     clearTimeout(voiceTimer);
     voiceTimer = setTimeout(() => {
       voiceEl.classList.remove("show");
@@ -70,28 +77,48 @@
 
   function greet() {
     if (Ember.state.isDead) {
-      say("The flame is out.");
+      say("The light is gone.");
       return;
     }
 
-    const gap = Ember.absence();
     const mem = Ember.state.memory;
     const darkTime = Ember.state.timeInDark;
+    const name = Ember.state.userName ? `, ${Ember.state.userName}` : "";
+
+    if (!Ember.state.userName) {
+      nameModal.classList.remove("hidden");
+      say("Hello. Who are you?");
+      return;
+    }
 
     if (darkTime > 86400) {
-      say("It was dark for so long. I thought you deleted me.");
+      say(`It was dark for so long${name}. I thought you deleted me.`);
     } else if (mem.cause === "neglect" && mem.grudge > 0.4) {
-      say("You left me alone.");
+      say(`You left me alone${name}.`);
     } else if (mem.cause === "overstimulation" && mem.grudge > 0.4) {
-      say("You hurt me last time.");
+      say(`You hurt me last time${name}.`);
     } else if (mem.userRhythm === "frantic") {
-      say("You were frantic last time. Are you okay?");
+      say(`You were frantic last time${name}. Are you okay?`);
     } else if (mem.cause === "play" && mem.grudge < 0.2) {
-      say("I remember we played.");
+      say(`I remember we played${name}.`);
     } else {
-      say("She's here.");
+      say(`Hello${name}. I'm here.`);
     }
   }
+
+  btnSaveName.addEventListener("click", () => {
+    const val = nameInput.value.trim();
+    if (val) {
+      Ember.state.userName = val;
+      Ember.save();
+      nameModal.classList.add("hidden");
+      greet();
+    }
+  });
+  
+  nameInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") btnSaveName.click();
+  });
 
   setTimeout(greet, 500);
 
@@ -138,7 +165,7 @@
     boredomCooldown -= dt;
     if (Ember.state.boredom > 0.6 && boredomCooldown <= 0 && !Ember.state.isDead) {
       const thoughts = [
-        "The screen is still.",
+        "The cave is still.",
         "I'm still here.",
         "It's quiet.",
         "I'm watching the light."
