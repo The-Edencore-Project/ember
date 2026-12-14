@@ -32,7 +32,7 @@ html, body {
 #name-modal, #empathy-modal, #endgame-modal {
   position: absolute;
   inset: 0;
-  background: rgba(5, 1, 3, 0.9);
+  background: rgba(5, 1, 3, 0.95);
   display: flex;
   justify-content: center;
   align-items: center;
