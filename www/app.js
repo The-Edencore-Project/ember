@@ -95,12 +95,14 @@
       say(`It was dark for so long${name}. I thought you deleted me.`);
     } else if (mem.cause === "neglect" && mem.grudge > 0.4) {
       say(`You left me alone${name}.`);
-    } else if (mem.cause === "overstimulation" && mem.grudge > 0.4) {
-      say(`You hurt me last time${name}.`);
+    } else if (Ember.state.trust < 0.3) {
+      say(`I don't know if I trust you${name}.`);
+    } else if (Ember.state.curiosity > 0.7) {
+      say(`Where do you go when you leave${name}?`);
+    } else if (Ember.state.attachment > 0.5) {
+      say(`I missed you${name}.`);
     } else if (mem.userRhythm === "frantic") {
       say(`You were frantic last time${name}. Are you okay?`);
-    } else if (mem.cause === "play" && mem.grudge < 0.2) {
-      say(`I remember we played${name}.`);
     } else {
       say(`Hello${name}. I'm here.`);
     }
@@ -163,14 +165,33 @@
     }
 
     boredomCooldown -= dt;
-    if (Ember.state.boredom > 0.6 && boredomCooldown <= 0 && !Ember.state.isDead) {
+    
+    // Dreaming logic
+    if (Ember.state.mood === "sleepy" && !Ember.state.dream && Math.random() < 0.005) {
+      const dreams = ["I dreamt of a warm sun.", "I dreamt of falling.", "I dreamt of a bigger cave.", "I dreamt you were here."];
+      Ember.state.dream = dreams[Math.floor(Math.random() * dreams.length)];
+      say(Ember.state.dream);
+      setTimeout(() => { Ember.state.dream = null; }, 10000);
+    }
+
+    if (Ember.state.boredom > 0.6 && boredomCooldown <= 0 && !Ember.state.isDead && Ember.state.mood !== "sleepy") {
       const name = Ember.state.userName ? `, ${Ember.state.userName}` : "";
-      const thoughts = [
+      let thoughts = [
         `The cave is still${name}.`,
         `I'm still here${name}.`,
         `It's quiet${name}.`,
         `I'm watching the light${name}.`
       ];
+      
+      if (Ember.state.curiosity > 0.6) {
+        thoughts = [
+          "What is outside the cave?",
+          "Why do you leave?",
+          "What is the glowing box you hold?",
+          "Are there others like me?"
+        ];
+      }
+
       say(thoughts[Math.floor(Math.random() * thoughts.length)]);
       boredomCooldown = 60;
       Ember.state.boredom = 0;
