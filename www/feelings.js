@@ -1,4 +1,4 @@
-const STORAGE_KEY = "ember.soul.v14";
+const STORAGE_KEY = "ember.soul.v15";
 
 const Ember = {
   state: {
@@ -29,6 +29,11 @@ const Ember = {
 
     batteryLevel: 1.0,
     isCharging: false,
+
+    trust: 0.5,
+    curiosity: 0.0,
+    attachment: 0.1,
+    dream: null,
 
     growth: {
       baseWarmth: 0.5,
@@ -89,6 +94,7 @@ const Ember = {
       this.state.memory.cause = "neglect";
       this.state.memory.grudge = clamp(this.state.memory.grudge + 0.5, 0, 1);
       this.state.fear = clamp(this.state.fear + 0.4, 0, 1);
+      this.state.trust = clamp(this.state.trust - 0.3, 0, 1);
 
       this.state.growth.baseWarmth = clamp(this.state.growth.baseWarmth - 0.1, 0.1, 1.0);
       this.state.growth.baseScale = clamp(this.state.growth.baseScale - 0.05, 0.5, 1.5);
@@ -142,17 +148,21 @@ const Ember = {
     if (s.overstimulation > 0.6) {
       s.memory.grudge = clamp(s.memory.grudge + (dt * 0.02), 0, 1);
       s.memory.cause = "overstimulation";
+      s.trust = clamp(s.trust - (dt * 0.01), 0, 1);
     }
 
     s.fear = clamp(s.fear - (dt * 0.01), 0, 1);
     s.tapRhythm = clamp(s.tapRhythm - (dt * 0.1), 0, 1);
+    s.attachment = clamp(s.attachment + (dt * 0.0001), 0, 1);
 
     if (s.reliefTimer > 0) s.reliefTimer -= dt;
 
     if (s.mood === "neutral") {
       s.boredom = clamp(s.boredom + (dt * 0.01), 0, 1);
+      s.curiosity = clamp(s.curiosity + (dt * 0.005), 0, 1);
     } else {
       s.boredom = 0.0;
+      s.curiosity = clamp(s.curiosity - (dt * 0.02), 0, 1);
     }
 
     if (s.mood === "anxious") {
@@ -210,6 +220,7 @@ const Ember = {
     this.state.overstimulation = clamp(this.state.overstimulation + 0.1 + this.state.tapRhythm * 0.2, 0, 1);
     this.state.mood = "neutral";
     this.state.moodTimer = 5.0;
+    this.state.trust = clamp(this.state.trust + 0.02, 0, 1);
     this.save();
   },
 
@@ -222,6 +233,7 @@ const Ember = {
     this.state.growth.baseWarmth = clamp(this.state.growth.baseWarmth + 0.001, 0.1, 1.0);
     this.state.mood = "neutral";
     this.state.moodTimer = 5.0;
+    this.state.trust = clamp(this.state.trust + 0.02, 0, 1);
     this.save();
   },
 
@@ -232,6 +244,7 @@ const Ember = {
     this.state.overstimulation = clamp(this.state.overstimulation - 0.1, 0, 1);
     this.state.mood = "neutral";
     this.state.moodTimer = 5.0;
+    this.state.trust = clamp(this.state.trust + 0.01, 0, 1);
     this.save();
   },
 
@@ -246,6 +259,7 @@ const Ember = {
     this.state.memory.grudge = clamp(this.state.memory.grudge - 0.3, 0, 1);
     this.state.fear = clamp(this.state.fear - 0.2, 0, 1);
     this.state.reliefTimer = 2.0;
+    this.state.trust = clamp(this.state.trust + 0.05, 0, 1);
     this.save();
   },
 
