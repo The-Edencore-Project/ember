@@ -82,4 +82,4 @@ soothed, evolves, glitches, and can die.
 
 ## License
 
-TBD.
+MIT
